@@ -8,13 +8,35 @@
     <meta name="description"
         content="Portfolio analytics dashboard with XIRR, risk metrics, asset allocation and transaction history." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
+    <!-- Icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+        <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+    </svg>
 
     <!-- Loading overlay -->
     <div class="loading-overlay" id="loading-overlay">
@@ -22,93 +44,112 @@
         <p>Loading your portfolio…</p>
     </div>
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <a href="/" class="navbar-brand">
-            <div class="logo-icon">📊</div>
-            <span>MF Analyzer</span>
-        </a>
-        <ul class="navbar-nav">
-            <li><a href="/">Upload</a></li>
-            <li><a href="/dashboard.html" class="active">Dashboard</a></li>
-            <li><a href="/family.html" id="nav-family">Family View</a></li>
-            <li><a href="#" id="nav-logout" onclick="localStorage.removeItem('mf_token'); window.location.href='/';">Logout</a></li>
-        </ul>
-    </nav>
+    <div class="app-shell">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/" class="brand">
+                    <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>
+                    <span>MF Analyzer</span>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-group-label">Portfolio</div>
+                <button class="tab-btn active" data-tab="overview"><svg class="icon-svg"><use href="#i-home"/></svg>Overview</button>
+                <button class="tab-btn" data-tab="holdings"><svg class="icon-svg"><use href="#i-wallet"/></svg>Holdings</button>
+                <button class="tab-btn" data-tab="transactions"><svg class="icon-svg"><use href="#i-list"/></svg>Transactions</button>
 
-    <main class="page">
+                <div class="nav-group-label">Analysis</div>
+                <button class="tab-btn" data-tab="risk"><svg class="icon-svg"><use href="#i-shield"/></svg>Risk</button>
+                <button class="tab-btn" data-tab="overlap"><svg class="icon-svg"><use href="#i-layers"/></svg>Overlap</button>
+                <button class="tab-btn" data-tab="funds"><svg class="icon-svg"><use href="#i-search"/></svg>Fund Browser</button>
+                <button class="tab-btn" data-tab="compare"><svg class="icon-svg"><use href="#i-columns"/></svg>Compare Funds</button>
+
+                <div class="nav-group-label">Planning</div>
+                <button class="tab-btn" data-tab="planner"><svg class="icon-svg"><use href="#i-target"/></svg>Goals &amp; Tax</button>
+                <button class="tab-btn" data-tab="projections"><svg class="icon-svg"><use href="#i-trend"/></svg>Projections</button>
+                <button class="tab-btn" data-tab="manage"><svg class="icon-svg"><use href="#i-sliders"/></svg>Rebalance &amp; Cashflow</button>
+
+                <div class="nav-group-label">Account</div>
+                <a class="nav-item" href="/family.html" id="nav-family"><svg class="icon-svg"><use href="#i-users"/></svg>Family View</a>
+                <a class="nav-item" href="/"><svg class="icon-svg"><use href="#i-upload"/></svg>New Upload</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="avatar" id="user-avatar">·</div>
+                    <div class="who">
+                        <div class="who-name" id="user-name">—</div>
+                        <div class="who-sub">Signed in</div>
+                    </div>
+                </div>
+                <a class="nav-item danger" href="#" id="nav-logout"
+                    onclick="localStorage.removeItem('mf_token'); window.location.href='/'; return false;"><svg class="icon-svg"><use href="#i-logout"/></svg>Log out</a>
+            </div>
+        </aside>
+        <div class="sidebar-scrim" onclick="document.body.classList.remove('nav-open')"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-btn" aria-label="Open menu" onclick="document.body.classList.add('nav-open')"><svg class="icon-svg"><use href="#i-menu"/></svg></button>
+                <span class="topbar-crumb">Portfolio</span>
+                <span class="topbar-crumb">/</span>
+                <span class="topbar-title" id="topbar-title">Overview</span>
+                <span class="topbar-spacer"></span>
+                <a href="/" class="btn btn-outline btn-sm"><svg class="icon-svg" style="width:15px;height:15px"><use href="#i-upload"/></svg>New upload</a>
+            </header>
+
+    <main class="content">
         <div class="dashboard" id="dashboard-root" style="opacity:0;">
 
-            <!-- Investor Info Bar -->
-            <div class="card investor-bar fade-in" id="investor-bar">
-                <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
-                    <div class="investor-name" id="investor-name">—</div>
-                    <div id="family-badge"
-                        style="display: none; background: var(--accent); color: white; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold;">
-                        👨‍👩‍👧‍👦 Family View</div>
+            <!-- Investor header -->
+            <div class="investor-bar" id="investor-bar">
+                <div>
+                    <div class="eyebrow">Portfolio of</div>
+                    <div class="row" style="gap:10px;">
+                        <div class="investor-name" id="investor-name">—</div>
+                        <span id="family-badge" class="badge badge-accent" style="display:none;">Family view</span>
+                    </div>
                     <div class="period-tag" id="period-tag"></div>
                 </div>
-                <div class="actions">
-                    <button onclick="localStorage.removeItem('mf_token'); window.location.reload();" class="btn"
-                        style="padding:8px 18px;font-size:0.85rem;background:rgba(255,100,100,0.1);color:#ff8a8a;border:1px solid rgba(255,100,100,0.2);">🔒
-                        Logout</button>
-                    <a href="/" class="btn btn-outline" style="padding:8px 18px;font-size:0.85rem;">⬆️ New Upload</a>
-                </div>
-            </div>
-
-            <!-- Tabs -->
-            <div class="tab-bar">
-                <button class="tab-btn active" data-tab="overview">📈 Overview</button>
-                <button class="tab-btn" data-tab="holdings">💼 Holdings</button>
-                <button class="tab-btn" data-tab="risk">🛡️ Risk</button>
-                <button class="tab-btn" data-tab="overlap">🔗 Overlap</button>
-                <button class="tab-btn" data-tab="planner">🎯 Planner & Tax</button>
-                <button class="tab-btn" data-tab="projections">🚀 Projections</button>
-                <button class="tab-btn" data-tab="manage">⚙️ Mgmt & Cashflow</button>
-                <button class="tab-btn" data-tab="transactions">📋 Transactions</button>
-                <button class="tab-btn" data-tab="funds">🔍 Funds</button>
-                <button class="tab-btn" data-tab="compare">⚖️ Compare Funds</button>
             </div>
 
             <!-- ═════════════════════════ TAB: COMPARE FUNDS ════════════════════════ -->
             <div class="tab-panel" id="tab-compare">
-                <div class="card" style="padding:24px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+                <div class="card panel">
+                    <div class="panel-head">
                         <div>
-                            <h2 style="font-size:1.3rem;font-weight:800;margin:0;">⚖️ Compare Mutual Funds</h2>
-                            <p style="color:var(--text-secondary);font-size:0.85rem;margin:4px 0 0;">Select two funds from your portfolio to compare them side-by-side.</p>
+                            <div class="panel-title">Compare funds</div>
+                            <div class="panel-sub">Pick two funds from your portfolio to compare side by side.</div>
                         </div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                            <select id="compare-fund-1" class="compare-select" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text-primary);font-size:0.85rem;width:220px;outline:none;" onchange="loadComparison()">
+                        <div class="row">
+                            <select id="compare-fund-1" class="compare-select" style="width:240px;" onchange="loadComparison()">
                                 <option value="">Select Fund 1...</option>
                             </select>
-                            <span style="font-weight:bold;color:var(--text-muted);">VS</span>
-                            <select id="compare-fund-2" class="compare-select" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text-primary);font-size:0.85rem;width:220px;outline:none;" onchange="loadComparison()">
+                            <span class="muted" style="font-size:0.8rem;font-weight:600;">vs</span>
+                            <select id="compare-fund-2" class="compare-select" style="width:240px;" onchange="loadComparison()">
                                 <option value="">Select Fund 2...</option>
                             </select>
                         </div>
                     </div>
-                    
-                    <div id="compare-loader" class="empty-state" style="display:none;">
-                        <div class="icon">⏳</div><p>Fetching deep-dive data...</p>
+
+                    <div id="compare-loader" class="empty-state" style="display:none;flex-direction:column;align-items:center;gap:12px;">
+                        <div class="spinner"></div><p>Fetching fund details…</p>
                     </div>
-                    
+
                     <div id="compare-empty" class="empty-state">
                         <p>Select two funds above to see their detailed comparison.</p>
                     </div>
 
-                    <div id="compare-content" style="display:none; overflow-x: auto;">
-                        <table class="data-table" style="width:100%; border-collapse: collapse; text-align: left;">
+                    <div id="compare-content" class="fm-table-wrap" style="display:none;">
+                        <table class="data-table">
                             <thead>
-                                <tr style="background: var(--bg-card);">
-                                    <th style="width: 20%;">Metric</th>
-                                    <th id="compare-name-1" style="width: 40%; font-size:1.1rem; color:var(--accent-light);">Fund 1</th>
-                                    <th id="compare-name-2" style="width: 40%; font-size:1.1rem; color:var(--accent-light);">Fund 2</th>
+                                <tr>
+                                    <th style="width:20%;">Metric</th>
+                                    <th id="compare-name-1" style="width:40%;color:var(--text-primary);text-transform:none;letter-spacing:0;font-size:0.85rem;white-space:normal;">Fund 1</th>
+                                    <th id="compare-name-2" style="width:40%;color:var(--text-primary);text-transform:none;letter-spacing:0;font-size:0.85rem;white-space:normal;">Fund 2</th>
                                 </tr>
                             </thead>
-                            <tbody id="compare-table-body">
-                                <!-- Data will be populated here -->
-                            </tbody>
+                            <tbody id="compare-table-body"></tbody>
                         </table>
                     </div>
                 </div>
@@ -116,110 +157,92 @@
 
             <!-- ═════════════════════════ TAB: FUNDS BROWSER ════════════════════════ -->
             <div class="tab-panel" id="tab-funds">
-                <div class="card" style="padding:24px;">
-                    <div
-                        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-                        <div>
-                            <h2 style="font-size:1.3rem;font-weight:800;margin:0;">🔍 Fund Browser</h2>
-                            <p style="color:var(--text-secondary);font-size:0.85rem;margin:4px 0 0;">Active funds only
-                                &middot; Click a card for full deep-dive analytics</p>
-                        </div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                            <input id="funds-search" type="text" placeholder="Search fund name…"
-                                oninput="filterFundCards()"
-                                style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text-primary);font-size:0.85rem;width:220px;outline:none;" />
-                            <select id="funds-category-filter" onchange="filterFundCards()"
-                                style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text-primary);font-size:0.85rem;outline:none;">
-                                <option value="">All Categories</option>
-                            </select>
-                        </div>
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Fund browser</div>
+                        <div class="panel-sub">Active funds only · open any card for full analytics</div>
                     </div>
-                    <div id="funds-grid"
-                        style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;"></div>
-                    <div id="funds-empty" class="empty-state" style="display:none;">No active funds match your filter.
+                    <div class="row">
+                        <input id="funds-search" class="input" type="text" placeholder="Search funds…"
+                            oninput="filterFundCards()" style="width:240px;" />
+                        <select id="funds-category-filter" class="filter-select" onchange="filterFundCards()">
+                            <option value="">All categories</option>
+                        </select>
                     </div>
                 </div>
+                <div id="funds-grid"></div>
+                <div id="funds-empty" class="empty-state card" style="display:none;">No active funds match your filter.</div>
             </div>
 
             <!-- ═════════════════════════ TAB: OVERVIEW ═══════════════════════════ -->
             <div class="tab-panel active" id="tab-overview">
 
-                <!-- Summary Cards -->
-                <div class="summary-grid fade-in">
-                    <div class="card summary-card invested">
-                        <div class="label">Total Invested</div>
-                        <div class="value-main text-info num" id="s-invested">—</div>
-                        <div class="value-sub" id="s-funds">— funds</div>
-                        <div class="icon-badge">💰</div>
-                    </div>
-                    <div class="card summary-card value">
-                        <div class="label">Current Value</div>
-                        <div class="value-main text-accent num" id="s-value">—</div>
+                <div class="summary-grid">
+                    <div class="summary-card value hero">
+                        <div class="label">Current value</div>
+                        <div class="value-main num" id="s-value">—</div>
                         <div class="value-sub" id="s-gain-abs">—</div>
-                        <div class="icon-badge">📊</div>
                     </div>
-                    <div class="card summary-card gain">
-                        <div class="label">Absolute Return</div>
+                    <div class="summary-card invested">
+                        <div class="label">Invested</div>
+                        <div class="value-main num" id="s-invested">—</div>
+                        <div class="value-sub" id="s-funds">— funds</div>
+                    </div>
+                    <div class="summary-card gain">
+                        <div class="label">Total return</div>
                         <div class="value-main num" id="s-abs-return">—</div>
-                        <div class="value-sub">Total P&amp;L on invested capital</div>
-                        <div class="icon-badge">📉</div>
+                        <div class="value-sub">Absolute, on invested capital</div>
                     </div>
-                    <div class="card summary-card xirr">
+                    <div class="summary-card xirr">
                         <div class="label">XIRR</div>
-                        <div class="value-main text-warning num" id="s-xirr">—</div>
-                        <div class="value-sub">Annualised return (IRR)</div>
-                        <div class="icon-badge">⚡</div>
+                        <div class="value-main num" id="s-xirr">—</div>
+                        <div class="value-sub">Annualised, cash-flow weighted</div>
                     </div>
                 </div>
 
-                <!-- Charts -->
-                <div class="charts-grid fade-in">
+                <div class="charts-grid">
                     <div class="card chart-card">
                         <div class="section-header">
-                            <div class="section-title">Asset Allocation</div>
+                            <div class="section-title">Asset allocation</div>
+                            <span class="panel-meta">By current value</span>
                         </div>
-                        <canvas id="alloc-chart"></canvas>
-                        <div id="alloc-legend" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;"></div>
+                        <div class="alloc-wrap">
+                            <div class="donut"><canvas id="alloc-chart"></canvas></div>
+                            <div id="alloc-legend"></div>
+                        </div>
                     </div>
                     <div class="card chart-card">
                         <div class="section-header">
-                            <div class="section-title">Investment Timeline</div>
+                            <div class="section-title">Cumulative amount invested</div>
+                            <span class="panel-meta">Monthly</span>
                         </div>
-                        <canvas id="growth-chart"></canvas>
+                        <div class="chart-box"><canvas id="growth-chart"></canvas></div>
                     </div>
                 </div>
 
-                <!-- Top Holdings preview -->
-                <div class="card holdings-card fade-in">
+                <div class="card holdings-card">
                     <div class="section-header">
-                        <div class="section-title">Top Holdings</div>
-                        <button type="button" class="btn btn-outline" style="padding:6px 14px;font-size:0.82rem;"
-                            onclick="switchTab('holdings'); return false;">View All →</button>
+                        <div class="section-title">Top holdings</div>
+                        <button type="button" class="btn btn-ghost btn-sm"
+                            onclick="switchTab('holdings'); return false;">View all →</button>
                     </div>
                     <div class="table-wrap">
                         <table class="data-table" id="top-holdings-table">
                             <thead>
                                 <tr>
                                     <th>Fund</th>
-                                    <th>Units</th>
-                                    <th>Avg NAV</th>
-                                    <th>Current NAV</th>
-                                    <th>Invested</th>
-                                    <th>Current Value</th>
-                                    <th>Gain (₹)</th>
-                                    <th>Gain %</th>
-                                    <th>XIRR</th>
+                                    <th class="num">Units</th>
+                                    <th class="num">Avg NAV</th>
+                                    <th class="num">Current NAV</th>
+                                    <th class="num">Invested</th>
+                                    <th class="num">Current Value</th>
+                                    <th class="num">Gain (₹)</th>
+                                    <th class="num">Gain %</th>
+                                    <th class="num">XIRR</th>
                                 </tr>
                             </thead>
                             <tbody id="top-holdings-body">
-                                <tr>
-                                    <td colspan="9">
-                                        <div class="empty-state">
-                                            <div class="icon">⏳</div>
-                                            <p>Loading…</p>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <tr><td colspan="9"><div class="empty-state"><p>Loading…</p></div></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -228,24 +251,24 @@
 
             <!-- ═════════════════════════ TAB: HOLDINGS ═══════════════════════════ -->
             <div class="tab-panel" id="tab-holdings">
-                <div class="card holdings-card fade-in">
+                <div class="card holdings-card">
                     <div class="section-header">
-                        <div class="section-title">All Holdings</div>
-                        <span style="font-size:0.82rem;color:var(--text-muted);" id="holdings-count"></span>
+                        <div class="section-title">All holdings</div>
+                        <span class="panel-meta" id="holdings-count"></span>
                     </div>
                     <div class="table-wrap">
                         <table class="data-table" id="holdings-table">
                             <thead>
                                 <tr>
                                     <th onclick="sortTable('holdings-table-body', 0)">Fund ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 1)">Units ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 2)">Avg NAV ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 3)">Current NAV ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 4)">Invested ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 5)">Value ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 6)">Gain ₹ ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 7)">Gain % ↕</th>
-                                    <th onclick="sortTable('holdings-table-body', 8)">XIRR ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 1)">Units ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 2)">Avg NAV ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 3)">Current NAV ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 4)">Invested ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 5)">Value ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 6)">Gain ₹ ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 7)">Gain % ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 8)">XIRR ↕</th>
                                 </tr>
                             </thead>
                             <tbody id="holdings-table-body"></tbody>
@@ -256,312 +279,200 @@
 
             <!-- ═════════════════════════ TAB: RISK ═══════════════════════════════ -->
             <div class="tab-panel" id="tab-risk">
-
-                <!-- Portfolio-level risk cards -->
-                <div class="section-header fade-in" style="margin-bottom:16px;">
-                    <div class="section-title">Portfolio Risk Metrics</div>
-                    <span style="font-size:0.78rem;color:var(--text-muted);">Based on 3 years of NAV data · 6.5%
-                        risk-free rate</span>
+                <div class="section-header">
+                    <div class="section-title">Portfolio risk</div>
+                    <span class="panel-meta">3 years of NAV data · 6.5% risk-free rate</span>
                 </div>
 
-                <div class="risk-grid fade-in" id="portfolio-risk-cards">
-                    <!-- Volatility -->
+                <div class="risk-grid" id="portfolio-risk-cards">
                     <div class="card risk-metric-card">
                         <div class="metric-label">Volatility</div>
                         <div class="metric-val text-warning" id="r-volatility">—</div>
                         <div class="metric-sub">Annualised std dev</div>
-                        <div class="risk-gauge">
-                            <div class="risk-gauge-fill" id="g-volatility" style="background:var(--warning);width:0%"></div>
-                        </div>
+                        <div class="risk-gauge"><div class="risk-gauge-fill" id="g-volatility" style="background:var(--warning);width:0%"></div></div>
                     </div>
-                    <!-- Sharpe -->
                     <div class="card risk-metric-card">
-                        <div class="metric-label">Sharpe Ratio</div>
+                        <div class="metric-label">Sharpe ratio</div>
                         <div class="metric-val" id="r-sharpe">—</div>
-                        <div class="metric-sub">Return per unit risk</div>
-                        <div class="risk-gauge">
-                            <div class="risk-gauge-fill" id="g-sharpe" style="background:var(--success);width:0%"></div>
-                        </div>
+                        <div class="metric-sub">Return per unit of risk</div>
+                        <div class="risk-gauge"><div class="risk-gauge-fill" id="g-sharpe" style="background:var(--success);width:0%"></div></div>
                     </div>
-                    <!-- Sortino -->
                     <div class="card risk-metric-card">
-                        <div class="metric-label">Sortino Ratio</div>
+                        <div class="metric-label">Sortino ratio</div>
                         <div class="metric-val" id="r-sortino">—</div>
                         <div class="metric-sub">Downside-adjusted return</div>
-                        <div class="risk-gauge">
-                            <div class="risk-gauge-fill" id="g-sortino" style="background:var(--accent);width:0%"></div>
-                        </div>
+                        <div class="risk-gauge"><div class="risk-gauge-fill" id="g-sortino" style="background:var(--accent);width:0%"></div></div>
                     </div>
-                    <!-- Max Drawdown -->
                     <div class="card risk-metric-card">
-                        <div class="metric-label">Max Drawdown</div>
+                        <div class="metric-label">Max drawdown</div>
                         <div class="metric-val text-danger" id="r-drawdown">—</div>
                         <div class="metric-sub">Worst peak-to-trough</div>
-                        <div class="risk-gauge">
-                            <div class="risk-gauge-fill" id="g-drawdown" style="background:var(--danger);width:0%"></div>
-                        </div>
+                        <div class="risk-gauge"><div class="risk-gauge-fill" id="g-drawdown" style="background:var(--danger);width:0%"></div></div>
                     </div>
-                    <!-- Beta -->
                     <div class="card risk-metric-card">
                         <div class="metric-label">Beta vs Nifty 50</div>
                         <div class="metric-val text-info" id="r-beta">—</div>
-                        <div class="metric-sub">Portfolio market sensitivity</div>
-                        <div class="risk-gauge">
-                            <div class="risk-gauge-fill" id="g-beta" style="background:var(--info);width:0%"></div>
-                        </div>
+                        <div class="metric-sub">Market sensitivity</div>
+                        <div class="risk-gauge"><div class="risk-gauge-fill" id="g-beta" style="background:var(--info);width:0%"></div></div>
                     </div>
                 </div>
 
-                <div class="card fade-in" style="padding:24px;margin-top:20px;">
+                <div class="card holdings-card">
                     <div class="section-header">
-                        <div class="section-title">Per-Fund Risk Analysis</div>
-                        <span style="font-size:0.78rem;color:var(--text-muted);">▲/▼ vs category avg &nbsp;·&nbsp; Beta uses sector-specific benchmark per fund</span>
+                        <div class="section-title">Per-fund risk</div>
+                        <span class="panel-meta">▲/▼ vs category average · beta uses each fund's own benchmark</span>
                     </div>
                     <div class="table-wrap">
                         <table class="risk-fund-table" id="risk-fund-table">
                             <thead>
                                 <tr>
-                                    <th style="min-width:200px;">Fund</th>
+                                    <th style="min-width:220px;">Fund</th>
                                     <th>Category</th>
                                     <th>Benchmark</th>
-                                    <th>Beta <span class="th-badge">Fund / Cat Avg</span></th>
-                                    <th>Volatility% <span class="th-badge">Fund / Cat Avg</span></th>
-                                    <th>Sharpe <span class="th-badge">Fund / Cat Avg</span></th>
-                                    <th>Sortino <span class="th-badge">Fund / Cat Avg</span></th>
-                                    <th>Alpha <span class="th-badge">Fund / Cat Avg</span></th>
-                                    <th>Max DD%</th>
-                                    <th>Peer Rank</th>
+                                    <th>Beta <span class="th-badge">Fund / Cat avg</span></th>
+                                    <th>Volatility % <span class="th-badge">Fund / Cat avg</span></th>
+                                    <th>Sharpe <span class="th-badge">Fund / Cat avg</span></th>
+                                    <th>Sortino <span class="th-badge">Fund / Cat avg</span></th>
+                                    <th>Alpha <span class="th-badge">Fund / Cat avg</span></th>
+                                    <th>Max DD %</th>
+                                    <th>Peer rank</th>
                                 </tr>
                             </thead>
                             <tbody id="risk-fund-body">
-                                <tr>
-                                    <td colspan="8">
-                                        <div class="empty-state">
-                                            <div class="icon">⏳</div>
-                                            <p>Computing risk metrics…</p>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <tr><td colspan="10"><div class="empty-state"><p>Computing risk metrics…</p></div></td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Risk interpretation guide -->
-                <div class="card fade-in" style="padding:24px;margin-top:20px;">
-                    <div class="section-title" style="margin-bottom:16px;">🧭 How to Read These Metrics</div>
-                    <div
-                        style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;font-size:0.85rem;color:var(--text-secondary);">
-                        <div><strong style="color:var(--text-primary);">📊 Volatility</strong><br />How wildly the NAV
-                            swings. Rated vs your fund's peer category — so a 25% volatility is <em>Low</em> for Small
-                            Cap but <em>High</em> for Large Cap.</div>
-                        <div><strong style="color:var(--text-primary);">⚡ Sharpe Ratio</strong><br />Return you earned
-                            <em>per unit of risk</em>. A rating of <span class="rating-badge-good">Good</span> means
-                            your reward fairly compensates the risk taken vs the risk-free rate (6.5% RBI).
-                        </div>
-                        <div><strong style="color:var(--text-primary);">🛡️ Sortino Ratio</strong><br />Like Sharpe, but
-                            only punishes <em>downside</em> moves. Better suited for volatile equity funds — a high
-                            Sortino means you lose money rarely.</div>
-                        <div><strong style="color:var(--text-primary);">📉 Max Drawdown</strong><br />The worst
-                            peak-to-trough loss in 3 years. <span class="rating-badge-mild">Mild</span> = survived
-                            market crashes well. <span class="rating-badge-severe">Severe</span> = significant losses
-                            during downturns.</div>
-                        <div><strong style="color:var(--text-primary);">📡 Beta</strong><br />Sensitivity to the
-                            <em>correct</em> benchmark (not always Nifty 50 — Banking funds use Nifty Bank, etc.). <span
-                                class="rating-badge-def">Defensive</span> &lt;1 means less market sensitivity.
-                        </div>
-                        <div><strong style="color:var(--text-primary);">🏅 Peer Rank</strong><br />How your fund
-                            compares to <em>other funds in your own portfolio</em> of the same type. <strong>#1</strong>
-                            = best risk-adjusted return (Sharpe) among similar funds you hold.</div>
+                <div class="card panel">
+                    <div class="panel-title" style="margin-bottom:16px;">How to read these metrics</div>
+                    <div class="guide-grid">
+                        <div><h4>Volatility</h4>How much the NAV swings. Rated against the fund's own category, so 25% is
+                            <em>Low</em> for Small Cap but <em>High</em> for Large Cap.</div>
+                        <div><h4>Sharpe ratio</h4>Return earned <em>per unit of risk</em>. <span class="rating-badge-good">Good</span>
+                            means the reward fairly compensates the risk over the 6.5% risk-free rate.</div>
+                        <div><h4>Sortino ratio</h4>Like Sharpe, but only penalises <em>downside</em> moves. A high Sortino means
+                            losses are rare.</div>
+                        <div><h4>Max drawdown</h4>Worst peak-to-trough loss over 3 years. <span class="rating-badge-mild">Mild</span>
+                            held up well; <span class="rating-badge-severe">Severe</span> lost heavily in downturns.</div>
+                        <div><h4>Beta</h4>Sensitivity to the fund's <em>correct</em> benchmark (e.g. Nifty Bank for banking funds).
+                            <span class="rating-badge-def">Defensive</span> &lt; 1 moves less than the market.</div>
+                        <div><h4>Peer rank</h4>Rank among <em>funds of the same type in your portfolio</em>. #1 has the best
+                            risk-adjusted return (Sharpe).</div>
                     </div>
                 </div>
             </div>
 
             <!-- ═════════════════════════ TAB: OVERLAP ══════════════════════════════ -->
             <div class="tab-panel" id="tab-overlap">
-                <div class="card fade-in" style="padding:24px;">
-                    <div class="section-header">
-                        <div class="section-title">🔗 Portfolio Overlap Analysis</div>
-                        <div style="display:flex;align-items:center;gap:12px;">
-                            <span id="overlap-data-month" style="font-size:0.78rem;color:var(--text-muted);"></span>
-                            <button class="btn btn-outline" style="padding:6px 14px;font-size:0.82rem;"
-                                onclick="loadOverlap(true)" id="overlap-refresh-btn">🔄 Refresh Data</button>
+                <div class="card panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Portfolio overlap</div>
+                        <div class="row">
+                            <span id="overlap-data-month" class="panel-meta"></span>
+                            <button class="btn btn-outline btn-sm" onclick="loadOverlap(true)" id="overlap-refresh-btn">
+                                <svg class="icon-svg" style="width:14px;height:14px"><use href="#i-refresh"/></svg>Refresh data</button>
                         </div>
                     </div>
-                    <p style="font-size:0.85rem;color:var(--text-secondary);margin:0 0 20px;">
-                        Fetches monthly portfolio disclosures from AMC websites and computes how much stock-level
-                        overlap exists between your equity funds.
-                        A high overlap % means two funds are investing in the same stocks — reducing the benefit of
-                        diversification.
+                    <p class="panel-desc">
+                        Uses monthly portfolio disclosures from AMC websites to measure stock-level overlap between your
+                        equity funds. High overlap means two funds hold the same stocks, which reduces diversification.
                     </p>
 
                     <div id="overlap-loading" style="display:none;text-align:center;padding:40px 0;">
-                        <div class="spinner" style="margin:0 auto 16px;"></div>
-                        <p style="color:var(--text-muted);font-size:0.9rem;">Downloading AMC portfolio files… this may
-                            take 15–30 seconds.</p>
+                        <div class="spinner" style="margin:0 auto 14px;"></div>
+                        <p class="muted">Downloading AMC portfolio files… this can take 15–30 seconds.</p>
                     </div>
 
                     <div id="overlap-content" style="display:none;">
-                        <!-- Fund status badges -->
-                        <div id="overlap-fund-status" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+                        <div id="overlap-fund-status" class="row" style="gap:6px;margin-bottom:8px;"></div>
+
+                        <div class="sub-title" style="margin-top:20px;">Pairwise overlap matrix</div>
+                        <div style="overflow-x:auto;">
+                            <table id="overlap-matrix" style="border-collapse:separate;border-spacing:3px;min-width:300px;"></table>
                         </div>
 
-                        <!-- Heatmap Matrix -->
-                        <div class="section-title" style="font-size:0.92rem;margin-bottom:12px;">Pairwise Overlap Matrix
-                        </div>
-                        <div style="overflow-x:auto;margin-bottom:28px;">
-                            <table id="overlap-matrix"
-                                style="border-collapse:separate;border-spacing:3px;min-width:300px;"></table>
-                        </div>
+                        <div class="sub-title">Most overlapping pairs</div>
+                        <div id="overlap-pairs" style="display:grid;gap:10px;"></div>
 
-                        <!-- Top overlapping pairs -->
-                        <div class="section-title" style="font-size:0.92rem;margin-bottom:12px;">⚠️ Top Overlapping
-                            Pairs</div>
-                        <div id="overlap-pairs" style="display:grid;gap:14px;margin-bottom:28px;"></div>
-
-                        <!-- Multi-fund stocks -->
-                        <div class="section-title" style="font-size:0.92rem;margin-bottom:12px;">🔁 Stocks Held by
-                            Multiple Funds</div>
-                        <div id="overlap-stocks" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+                        <div class="sub-title">Stocks held by multiple funds</div>
+                        <div id="overlap-stocks" class="row" style="gap:6px;"></div>
                     </div>
 
-                    <div id="overlap-empty" style="text-align:center;padding:50px 0;">
-                        <div style="font-size:2.5rem;margin-bottom:12px;">🔗</div>
-                        <p style="color:var(--text-secondary);margin-bottom:16px;">Click below to analyse overlap
-                            between your equity funds using AMC monthly portfolio disclosures.</p>
-                        <button class="btn btn-primary" onclick="loadOverlap(false)"
-                            style="font-size:0.9rem;padding:10px 24px;">Analyse Portfolio Overlap</button>
+                    <div id="overlap-empty" class="empty-state">
+                        <p style="margin-bottom:16px;">Analyse how much your equity funds overlap, using AMC monthly disclosures.</p>
+                        <button class="btn btn-primary" onclick="loadOverlap(false)">Analyse overlap</button>
                     </div>
 
-                    <div id="overlap-error" style="display:none;text-align:center;padding:30px 0;">
-                        <div style="font-size:2rem;margin-bottom:8px;">⚠️</div>
-                        <p id="overlap-error-msg" style="color:var(--text-muted);"></p>
+                    <div id="overlap-error" class="empty-state" style="display:none;">
+                        <p id="overlap-error-msg"></p>
                     </div>
                 </div>
             </div>
 
             <!-- ═════════════════════════ TAB: PLANNER & TAX ═══════════════════════ -->
             <div class="tab-panel" id="tab-planner">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+                <div class="grid-2">
 
-                    <!-- Goal Planner -->
-                    <div class="card fade-in" style="padding:24px;">
-                        <div class="section-header">
-                            <div class="section-title">🎯 Goal-Based SIP Planner</div>
-                        </div>
-                        <p style="font-size:0.85rem;color:var(--text-secondary);margin:0 0 20px;">
-                            Estimate the monthly SIP required to reach a specific financial goal.
-                        </p>
+                    <div class="card panel">
+                        <div class="panel-head" style="margin-bottom:6px;"><div class="panel-title">Goal-based SIP planner</div></div>
+                        <p class="panel-desc" style="margin-top:0;">Estimate the monthly SIP needed to reach a financial goal.</p>
 
-                        <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px;">
-                            <div>
-                                <label
-                                    style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Target
-                                    Amount (₹)</label>
-                                <input type="number" id="goal-target" class="filter-select"
-                                    style="width:100%;font-size:1rem;" placeholder="e.g. 5000000" value="5000000">
+                        <div class="stack">
+                            <div class="field">
+                                <label for="goal-target">Target amount (₹)</label>
+                                <input type="number" id="goal-target" class="input" placeholder="e.g. 5000000" value="5000000">
                             </div>
-                            <div>
-                                <label
-                                    style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Time
-                                    Horizon (Years)</label>
-                                <input type="number" id="goal-horizon" class="filter-select"
-                                    style="width:100%;font-size:1rem;" placeholder="e.g. 10" value="10">
+                            <div class="field">
+                                <label for="goal-horizon">Time horizon (years)</label>
+                                <input type="number" id="goal-horizon" class="input" placeholder="e.g. 10" value="10">
                             </div>
-                            <label
-                                style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text-secondary);">
-                                <input type="checkbox" id="goal-use-portfolio" checked> Include current portfolio value
-                            </label>
-
-                            <button class="btn btn-primary" onclick="calculateGoal()"
-                                style="padding:10px;width:100%;justify-content:center;">Calculate Strategy</button>
+                            <label class="check"><input type="checkbox" id="goal-use-portfolio" checked> Include current portfolio value</label>
+                            <button class="btn btn-primary btn-block" onclick="calculateGoal()">Calculate</button>
                         </div>
 
-                        <div id="goal-result"
-                            style="display:none;padding:16px;background:var(--card-bg-light);border-radius:12px;border:1px solid var(--border);">
-                            <div style="text-align:center;margin-bottom:16px;">
-                                <div style="font-size:0.85rem;color:var(--text-muted);">Required Monthly SIP</div>
-                                <div id="goal-res-sip" style="font-size:2rem;font-weight:700;color:var(--accent);">
-                                </div>
+                        <div id="goal-result" class="result-box" style="display:none;">
+                            <div class="result-hero">
+                                <div class="k">Required monthly SIP</div>
+                                <div class="v num" id="goal-res-sip"></div>
                             </div>
-                            <div
-                                style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.85rem;margin-bottom:16px;">
-                                <div><span style="color:var(--text-muted);">Shortfall:</span> <br><strong
-                                        style="color:var(--text-primary);" id="goal-res-shortfall"></strong></div>
-                                <div><span style="color:var(--text-muted);">Assumed Return:</span> <br><strong
-                                        style="color:var(--text-primary);" id="goal-res-return"></strong></div>
-                                <div><span style="color:var(--text-muted);">Profile:</span> <br><strong
-                                        style="color:var(--text-primary);" id="goal-res-profile"></strong></div>
-                                <div><span style="color:var(--text-muted);">Current Value FV:</span> <br><strong
-                                        style="color:var(--text-primary);" id="goal-res-fv"></strong></div>
+                            <div class="kv-grid">
+                                <div><div class="k">Shortfall</div><div class="v num" id="goal-res-shortfall"></div></div>
+                                <div><div class="k">Assumed return</div><div class="v num" id="goal-res-return"></div></div>
+                                <div><div class="k">Risk profile</div><div class="v" id="goal-res-profile"></div></div>
+                                <div><div class="k">Future value of current</div><div class="v num" id="goal-res-fv"></div></div>
                             </div>
-                            <div
-                                style="font-size:0.8rem;color:var(--text-secondary);padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;">
-                                <strong>💡 Strategy:</strong> <span id="goal-res-strategy"></span>
-                            </div>
-
-                            <div id="goal-elss-box"
-                                style="display:none;margin-top:12px;font-size:0.8rem;color:var(--text-secondary);padding:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:8px;">
-                                <strong>🟢 Tax Saving (80C):</strong> Consider allocating <span id="goal-res-elss"
-                                    style="font-weight:600;color:#6ee7b7;"></span>/mo to ELSS funds to maximize tax
-                                savings.
+                            <div class="callout"><strong style="color:var(--text-primary);">Strategy:</strong> <span id="goal-res-strategy"></span></div>
+                            <div id="goal-elss-box" class="callout success" style="display:none;">
+                                <strong>Tax saving (80C):</strong> consider putting <span id="goal-res-elss" style="font-weight:600;color:var(--text-primary);"></span>/mo into ELSS funds.
                             </div>
                         </div>
                     </div>
 
-                    <!-- Tax Estimator -->
-                    <div class="card fade-in" style="padding:24px;">
-                        <div class="section-header">
-                            <div class="section-title">⚖️ Tax & Exit Load Estimator</div>
-                        </div>
-                        <p style="font-size:0.85rem;color:var(--text-secondary);margin:0 0 20px;">
-                            Estimated liabilities if you sell your entire portfolio today (FIFO accounting).
-                        </p>
+                    <div class="card panel">
+                        <div class="panel-head" style="margin-bottom:6px;"><div class="panel-title">Tax &amp; exit load estimator</div></div>
+                        <p class="panel-desc" style="margin-top:0;">Estimated liability if you redeemed everything today (FIFO).</p>
 
                         <div id="tax-loading" style="text-align:center;padding:30px 0;display:none;">
                             <div class="spinner" style="margin:0 auto 10px;"></div>
-                            <div style="font-size:0.8rem;color:var(--text-muted);">Calculating FIFO capital gains...
-                            </div>
+                            <div class="muted" style="font-size:0.8rem;">Calculating FIFO capital gains…</div>
                         </div>
 
                         <div id="tax-content">
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;">
-                                <div
-                                    style="padding:16px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:12px;">
-                                    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">Total Est.
-                                        Tax</div>
-                                    <div style="font-size:1.5rem;font-weight:700;color:#f87171;" id="tax-est">—</div>
-                                </div>
-                                <div
-                                    style="padding:16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:12px;">
-                                    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">Total Exit
-                                        Loads</div>
-                                    <div style="font-size:1.5rem;font-weight:700;color:#fbbf24;" id="tax-load">—</div>
-                                </div>
+                            <div class="grid-2" style="gap:10px;margin-bottom:20px;">
+                                <div class="stat-box danger"><div class="k">Estimated tax</div><div class="v" id="tax-est">—</div></div>
+                                <div class="stat-box warning"><div class="k">Exit loads</div><div class="v" id="tax-load">—</div></div>
                             </div>
 
-                            <div style="font-size:0.9rem;font-weight:600;margin-bottom:12px;">Breakdown</div>
-                            <div
-                                style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;margin-bottom:24px;">
-                                <div
-                                    style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
-                                    <span style="color:var(--text-secondary);">Equity STCG (20%)</span>
-                                    <strong id="tax-stcg">—</strong>
-                                </div>
-                                <div
-                                    style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
-                                    <span style="color:var(--text-secondary);">Equity LTCG (12.5% >1.25L)</span>
-                                    <strong id="tax-ltcg">—</strong>
-                                </div>
-                                <div
-                                    style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
-                                    <span style="color:var(--text-secondary);">Debt Gains (Slab Rate ~30%)</span>
-                                    <strong id="tax-debt">—</strong>
-                                </div>
+                            <div class="sub-title">Breakdown</div>
+                            <div class="kv-list" style="margin-bottom:18px;">
+                                <div><span>Equity STCG (20%)</span><strong id="tax-stcg">—</strong></div>
+                                <div><span>Equity LTCG (12.5% above ₹1.25L)</span><strong id="tax-ltcg">—</strong></div>
+                                <div><span>Debt gains (slab, ~30%)</span><strong id="tax-debt">—</strong></div>
                             </div>
 
-                            <button class="btn btn-outline" style="width:100%;justify-content:center;padding:8px;"
-                                onclick="loadTaxes()">🔄 Recalculate Taxes</button>
+                            <button class="btn btn-outline btn-block" onclick="loadTaxes()">Recalculate</button>
                         </div>
                     </div>
                 </div>
@@ -569,198 +480,133 @@
 
             <!-- ═════════════════════════ TAB: PROJECTIONS ════════════════════════ -->
             <div class="tab-panel" id="tab-projections">
-
-                <!-- Monte Carlo & Step-Up -->
-                <div class="card fade-in" style="padding:24px;margin-bottom:24px;">
-                    <div class="section-header">
-                        <div class="section-title">🚀 Wealth Projections & Monte Carlo Simulation</div>
+                <div class="card panel" style="margin-bottom:16px;">
+                    <div class="panel-head">
+                        <div>
+                            <div class="panel-title">Wealth projection</div>
+                            <div class="panel-sub">Monte Carlo simulation with an annual SIP step-up</div>
+                        </div>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:300px 1fr;gap:32px;">
+                    <div class="sim-layout">
+                        <div class="stack">
+                            <div class="field">
+                                <label for="sim-sip">Monthly SIP (₹)</label>
+                                <input type="number" id="sim-sip" class="input" value="20000">
+                            </div>
+                            <div class="field">
+                                <label for="sim-step">Annual step-up (%)</label>
+                                <input type="number" id="sim-step" class="input" value="10">
+                            </div>
+                            <div class="field">
+                                <label for="sim-years">Horizon (years)</label>
+                                <input type="number" id="sim-years" class="input" value="15">
+                            </div>
+                            <div class="grid-2" style="gap:10px;">
+                                <div class="field">
+                                    <label for="sim-ret">Exp. return %</label>
+                                    <input type="number" id="sim-ret" class="input" value="12">
+                                </div>
+                                <div class="field">
+                                    <label for="sim-vol">Volatility %</label>
+                                    <input type="number" id="sim-vol" class="input" value="15">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-block" onclick="runSimulations()">Run 500 simulations</button>
 
-                        <!-- Inputs -->
-                        <div style="display:flex;flex-direction:column;gap:16px;">
-                            <div>
-                                <label
-                                    style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Monthly
-                                    SIP Additions (₹)</label>
-                                <input type="number" id="sim-sip" class="filter-select" style="width:100%;"
-                                    value="20000">
-                            </div>
-                            <div>
-                                <label
-                                    style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Annual
-                                    SIP Step-Up (%)</label>
-                                <input type="number" id="sim-step" class="filter-select" style="width:100%;" value="10">
-                            </div>
-                            <div>
-                                <label
-                                    style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Horizon
-                                    (Years)</label>
-                                <input type="number" id="sim-years" class="filter-select" style="width:100%;"
-                                    value="15">
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                                <div>
-                                    <label
-                                        style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Exp
-                                        Return %</label>
-                                    <input type="number" id="sim-ret" class="filter-select" style="width:100%;"
-                                        value="12">
-                                </div>
-                                <div>
-                                    <label
-                                        style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Volatility
-                                        %</label>
-                                    <input type="number" id="sim-vol" class="filter-select" style="width:100%;"
-                                        value="15">
-                                </div>
-                            </div>
-                            <button class="btn btn-primary" onclick="runSimulations()"
-                                style="padding:10px;justify-content:center;margin-top:8px;">Run 500 Simulations</button>
-
-                            <!-- Key Outcomes Box -->
-                            <div id="sim-results"
-                                style="display:none;margin-top:16px;background:var(--card-bg-light);border:1px solid var(--border);border-radius:12px;padding:16px;">
-                                <div
-                                    style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;text-align:center;">
-                                    Estimated Future Value</div>
-                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                                    <span style="color:var(--text-secondary);font-size:0.85rem;">Median (50th
-                                        %ile)</span>
-                                    <strong style="color:var(--text-primary);" id="sim-res-med"></strong>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                                    <span style="color:#fca5a5;font-size:0.85rem;">Bear Market (10th %ile)</span>
-                                    <strong style="color:#f87171;" id="sim-res-bear"></strong>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;">
-                                    <span style="color:#6ee7b7;font-size:0.85rem;">Bull Market (90th %ile)</span>
-                                    <strong style="color:#34d399;" id="sim-res-bull"></strong>
+                            <div id="sim-results" class="result-box" style="display:none;margin-top:4px;">
+                                <div class="sub-title" style="margin-top:0;">Estimated future value</div>
+                                <div class="kv-list">
+                                    <div><span>Median (50th pct)</span><strong id="sim-res-med"></strong></div>
+                                    <div><span>Bear (10th pct)</span><strong class="text-danger" id="sim-res-bear"></strong></div>
+                                    <div><span>Bull (90th pct)</span><strong class="text-success" id="sim-res-bull"></strong></div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Chart -->
-                        <div style="position:relative;min-height:300px;">
+                        <div style="position:relative;min-height:340px;">
                             <canvas id="sim-chart"></canvas>
                         </div>
                     </div>
                 </div>
 
-                <!-- Stress Test -->
-                <div class="card fade-in" style="padding:24px;">
-                    <div class="section-header">
-                        <div class="section-title">📉 Portfolio Stress Testing</div>
-                        <button class="btn btn-outline" style="padding:6px 14px;font-size:0.82rem;"
-                            onclick="loadStressTest()">Run Stress Test</button>
-                    </div>
-                    <p style="font-size:0.85rem;color:var(--text-secondary);margin:0 0 20px;">
-                        Estimates how much your current portfolio would drop during major historical market crashes,
-                        based on your current Equity vs Debt allocation.
-                    </p>
-
-                    <div id="stress-results"
-                        style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:16px;">
-                        <div class="empty-state" style="grid-column:1/-1;">
-                            <div class="icon">🔍</div>
-                            <p>Click Run to simulate historical crashes</p>
+                <div class="card panel">
+                    <div class="panel-head">
+                        <div>
+                            <div class="panel-title">Stress test</div>
+                            <div class="panel-sub">Estimated drop in today's portfolio during past market crashes, from your equity/debt mix.</div>
                         </div>
+                        <button class="btn btn-outline btn-sm" onclick="loadStressTest()">Run stress test</button>
+                    </div>
+                    <div id="stress-results" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:12px;">
+                        <div class="empty-state" style="grid-column:1/-1;"><p>Run the test to simulate historical crashes.</p></div>
                     </div>
                 </div>
             </div>
 
             <!-- ═════════════════════════ TAB: PORTFOLIO MANAGEMENT ════════════════════ -->
             <div class="tab-panel" id="tab-manage">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+                <div class="grid-2">
 
-                    <!-- Auto-Rebalancing -->
-                    <div class="card fade-in" style="padding:24px;">
-                        <div class="section-header">
-                            <div class="section-title">⚖️ Portfolio Rebalancing</div>
-                        </div>
-                        <p style="font-size:0.85rem;color:var(--text-secondary);margin:0 0 20px;">
-                            Input your target Equity allocation. The engine will calculate required Buy/Sell trades to
-                            align your portfolio.
-                        </p>
+                    <div class="card panel">
+                        <div class="panel-head" style="margin-bottom:6px;"><div class="panel-title">Rebalancing</div></div>
+                        <p class="panel-desc" style="margin-top:0;">Set a target equity allocation to see the buy/sell trades needed.</p>
 
-                        <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:24px;">
-                            <div style="flex:1;">
-                                <label
-                                    style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Target
-                                    Equity %</label>
-                                <input type="number" id="rebal-target" class="filter-select"
-                                    style="width:100%;font-size:1rem;" value="60">
+                        <div class="row-end">
+                            <div class="field" style="flex:1;">
+                                <label for="rebal-target">Target equity %</label>
+                                <input type="number" id="rebal-target" class="input" value="60">
                             </div>
-                            <button class="btn btn-primary" onclick="calculateRebalance()"
-                                style="padding:10px;">Calculate Trades</button>
+                            <button class="btn btn-primary" onclick="calculateRebalance()">Calculate trades</button>
                         </div>
 
-                        <div id="rebal-result"
-                            style="display:none;padding:16px;background:var(--card-bg-light);border-radius:12px;border:1px solid var(--border);">
-                            <div
-                                style="display:flex;justify-content:space-between;margin-bottom:12px;align-items:center;">
-                                <div style="font-size:0.85rem;color:var(--text-muted);">Current Equity</div>
-                                <div id="rebal-curr"
-                                    style="font-size:1.2rem;font-weight:700;color:var(--text-primary);"></div>
+                        <div id="rebal-result" class="result-box" style="display:none;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <div class="secondary" style="font-size:0.85rem;">Current equity</div>
+                                <div id="rebal-curr" class="num" style="font-size:1.2rem;font-weight:650;"></div>
                             </div>
-
-                            <div id="rebal-msg"
-                                style="font-size:0.85rem;margin-bottom:16px;padding:12px;border-radius:8px;"></div>
-
+                            <div id="rebal-msg" style="font-size:0.85rem;margin-bottom:14px;padding:12px;border-radius:8px;"></div>
                             <div id="rebal-actions-container" style="display:none;">
-                                <div
-                                    style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">
-                                    Suggested Trades</div>
+                                <div class="sub-title" style="margin-top:0;">Suggested trades</div>
                                 <div id="rebal-actions" style="display:flex;flex-direction:column;gap:8px;"></div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Dividend Cashflow -->
-                    <div class="card fade-in" style="padding:24px;">
-                        <div class="section-header">
-                            <div class="section-title">💸 Dividend Cashflow Tracker</div>
-                            <button class="btn btn-outline" style="padding:6px 14px;font-size:0.82rem;"
-                                onclick="loadDividends()">Refresh</button>
+                    <div class="card panel">
+                        <div class="panel-head" style="margin-bottom:6px;">
+                            <div class="panel-title">Dividend cashflow</div>
+                            <button class="btn btn-ghost btn-sm" onclick="loadDividends()">Refresh</button>
                         </div>
-                        <p style="font-size:0.85rem;color:var(--text-secondary);margin:0 0 20px;">
-                            Tracks historical dividend payouts and reinvestments across your mutual funds by year.
-                        </p>
-
+                        <p class="panel-desc" style="margin-top:0;">Dividend payouts and reinvestments by year.</p>
                         <div id="div-content">
-                            <div class="empty-state">
-                                <div class="icon">📊</div>
-                                <p>Checking transaction history for dividends...</p>
-                            </div>
+                            <div class="empty-state"><p>Checking transaction history for dividends…</p></div>
                         </div>
                     </div>
-
                 </div>
             </div>
 
             <!-- ═════════════════════════ TAB: TRANSACTIONS ════════════════════════ -->
             <div class="tab-panel" id="tab-transactions">
-                <div class="card fade-in" style="padding:24px;">
+                <div class="card holdings-card">
                     <div class="section-header">
-                        <div class="section-title">Transaction History</div>
-                        <span id="txn-count" style="font-size:0.82rem;color:var(--text-muted);"></span>
+                        <div class="section-title">Transaction history</div>
+                        <span id="txn-count" class="panel-meta"></span>
                     </div>
-
-                    <div class="txn-filters">
+                    <div class="txn-filters" style="padding:0 22px;">
                         <select class="filter-select" id="txn-type-filter" onchange="filterTransactions()">
-                            <option value="">All Types</option>
-                            <option value="BUY">BUY</option>
+                            <option value="">All types</option>
+                            <option value="BUY">Buy</option>
                             <option value="SIP">SIP</option>
-                            <option value="SELL">SELL</option>
-                            <option value="SWITCH_IN">SWITCH IN</option>
-                            <option value="SWITCH_OUT">SWITCH OUT</option>
-                            <option value="DIVR">Dividend Reinvest</option>
+                            <option value="SELL">Sell</option>
+                            <option value="SWITCH_IN">Switch in</option>
+                            <option value="SWITCH_OUT">Switch out</option>
+                            <option value="DIVR">Dividend reinvest</option>
                         </select>
-                        <select class="filter-select" id="txn-fund-filter" onchange="filterTransactions()">
-                            <option value="">All Funds</option>
+                        <select class="filter-select" id="txn-fund-filter" onchange="filterTransactions()" style="max-width:320px;">
+                            <option value="">All funds</option>
                         </select>
-                        <input type="text" id="txn-search" class="filter-select" placeholder="🔍 Search fund name…"
+                        <input type="text" id="txn-search" class="input" placeholder="Search fund name…"
                             oninput="filterTransactions()" style="min-width:220px;" />
                     </div>
 
@@ -771,21 +617,14 @@
                                     <th>Date</th>
                                     <th>Fund</th>
                                     <th>Type</th>
-                                    <th>Units</th>
-                                    <th>NAV (₹)</th>
-                                    <th>Amount (₹)</th>
-                                    <th>Balance Units</th>
+                                    <th class="num">Units</th>
+                                    <th class="num">NAV (₹)</th>
+                                    <th class="num">Amount (₹)</th>
+                                    <th class="num">Balance units</th>
                                 </tr>
                             </thead>
                             <tbody id="txn-body">
-                                <tr>
-                                    <td colspan="7">
-                                        <div class="empty-state">
-                                            <div class="icon">⏳</div>
-                                            <p>Loading transactions…</p>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <tr><td colspan="7"><div class="empty-state"><p>Loading transactions…</p></div></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -794,21 +633,23 @@
 
         </div><!-- /dashboard-root -->
     </main>
+        </div><!-- /main -->
+    </div><!-- /app-shell -->
 
-    <!-- ── AI Chatbot Widget ──────────────────────────────────────── -->
+    <!-- ── AI assistant ──────────────────────────────────────── -->
     <div class="chat-widget">
         <div class="chat-window" id="chat-window">
             <div class="chat-header">
                 <div class="chat-header-title">
-                    <span style="font-size:22px">✨</span> AI Advisor
+                    <span class="avatar"><svg class="icon-svg" style="width:15px;height:15px"><use href="#i-sparkle"/></svg></span>
+                    <span>AI Advisor<span class="sub">Knows your portfolio</span></span>
                 </div>
-                <button class="chat-header-close" onclick="toggleChat()">✕</button>
+                <button class="chat-header-close" onclick="toggleChat()" aria-label="Close"><svg class="icon-svg"><use href="#i-x"/></svg></button>
             </div>
             <div class="chat-body" id="chat-body">
                 <div class="chat-msg ai">
-                    <p>Hi there! I'm your AI financial expert. I have full context of your <strong>Mutual Fund
-                            Analyzer</strong> portfolio.</p>
-                    <p>Ask me anything about your current holdings, risk metrics, or general financial advice!</p>
+                    <p>Hi! I have the full context of your portfolio.</p>
+                    <p>Ask me about your holdings, risk metrics, or general investing questions.</p>
                 </div>
                 <div class="typing-indicator" id="chat-typing">
                     <div class="typing-dot"></div>
@@ -817,292 +658,148 @@
                 </div>
             </div>
             <div class="chat-input-area">
-                <input type="text" id="chat-input" class="chat-input" placeholder="Ask about your portfolio..."
+                <input type="text" id="chat-input" class="chat-input" placeholder="Ask about your portfolio…"
                     onkeypress="handleChatKey(event)" />
-                <button class="chat-send" onclick="sendChatMessage()">➤</button>
+                <button class="chat-send" onclick="sendChatMessage()" aria-label="Send"><svg class="icon-svg" style="width:16px;height:16px"><use href="#i-send"/></svg></button>
             </div>
         </div>
-        <button class="chat-toggle" onclick="toggleChat()">✨</button>
+        <button class="chat-toggle" onclick="toggleChat()"><svg class="icon-svg"><use href="#i-sparkle"/></svg><span class="lbl">Ask AI</span></button>
     </div>
 
-    <!-- Fund Details Modal — Comprehensive Deep Dive -->
+    <!-- Fund details slide-over -->
     <div class="modal-overlay" id="fund-modal" style="display:none;">
-        <div class="modal" style="max-width:900px;width:96vw;max-height:92vh;overflow-y:auto;padding:28px;">
+        <div class="modal">
 
-            <!-- ① Header -->
-            <button class="modal-close" id="fund-modal-close" onclick="closeFundModal()">✕</button>
-            <div style="margin-bottom:18px;">
-                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-                    <h2 id="fm-name" style="font-size:1.4rem;font-weight:800;color:#fff;line-height:1.3;margin-bottom:8px;flex:1;">—</h2>
-                    <button id="fm-refresh-btn"
-                        onclick="refreshFundModal()"
-                        title="Force refresh — bust cache and re-fetch latest data"
-                        style="flex-shrink:0;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;
-                               border:1px solid var(--border);background:rgba(99,102,241,0.12);color:var(--accent);
-                               font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;
-                               margin-top:2px;"
-                        onmouseover="this.style.background='rgba(99,102,241,0.25)'"
-                        onmouseout="this.style.background='rgba(99,102,241,0.12)'">
-                        <span id="fm-refresh-icon" style="display:inline-block;transition:transform 0.5s;">↻</span>
+            <div class="modal-head">
+                <div class="modal-head-row">
+                    <h2 id="fm-name">—</h2>
+                    <button id="fm-refresh-btn" class="btn btn-outline btn-sm" onclick="refreshFundModal()"
+                        title="Bypass cache and fetch the latest data">
+                        <span id="fm-refresh-icon" style="display:inline-grid;"><svg class="icon-svg" style="width:14px;height:14px"><use href="#i-refresh"/></svg></span>
                         <span id="fm-refresh-label">Refresh</span>
                     </button>
+                    <button class="modal-close" id="fund-modal-close" onclick="closeFundModal()" aria-label="Close"><svg class="icon-svg"><use href="#i-x"/></svg></button>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;">
-                    <span class="badge" id="fm-category">—</span>
-                    <span class="badge" style="background:#1e3a5f;" id="fm-benchmark">—</span>
-                </div>
-                <!-- Meta pill bar: AUM · NAV · Expense Ratio · Exit Load -->
-                <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                    <div class="fm-meta-pill"><span class="fm-meta-label">AUM</span><span class="fm-meta-val"
-                            id="fm-aum">—</span></div>
-                    <div class="fm-meta-pill"><span class="fm-meta-label">Current NAV</span><span class="fm-meta-val"
-                            id="fm-nav">—</span></div>
-                    <div class="fm-meta-pill"><span class="fm-meta-label">Expense Ratio</span><span class="fm-meta-val"
-                            id="fm-expense">—</span></div>
-                    <div class="fm-meta-pill"><span class="fm-meta-label">Exit Load</span><span class="fm-meta-val"
-                            id="fm-exit-load">—</span></div>
-                    <div class="fm-meta-pill"><span class="fm-meta-label">Portfolio Turnover</span><span
-                            class="fm-meta-val" id="fm-turnover">—</span></div>
+                <div class="row" style="gap:6px;">
+                    <span class="badge badge-accent" id="fm-category">—</span>
+                    <span class="badge" id="fm-benchmark">—</span>
                 </div>
             </div>
 
-            <!-- Fundamentals Grid -->
-            <h3 class="fm-section-title">📊 Fundamentals</h3>
-            <div style="overflow-x:auto;margin-bottom:22px;">
+            <div class="fm-meta-row">
+                <div class="fm-meta-pill"><span class="fm-meta-label">AUM</span><span class="fm-meta-val" id="fm-aum">—</span></div>
+                <div class="fm-meta-pill"><span class="fm-meta-label">Current NAV</span><span class="fm-meta-val" id="fm-nav">—</span></div>
+                <div class="fm-meta-pill"><span class="fm-meta-label">Expense ratio</span><span class="fm-meta-val" id="fm-expense">—</span></div>
+                <div class="fm-meta-pill"><span class="fm-meta-label">Exit load</span><span class="fm-meta-val" id="fm-exit-load">—</span></div>
+                <div class="fm-meta-pill"><span class="fm-meta-label">Turnover</span><span class="fm-meta-val" id="fm-turnover">—</span></div>
+            </div>
+
+            <h3 class="fm-section-title">Trailing returns (CAGR)</h3>
+            <div class="fm-table-wrap">
                 <table class="data-table">
                     <thead>
-                        <tr>
-                            <th>Measures</th>
-                            <th>Fund</th>
-                            <th>Category Average</th>
-                        </tr>
+                        <tr><th></th><th class="num">1Y</th><th class="num">3Y</th><th class="num">5Y</th><th class="num">10Y</th></tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>PE</td>
-                            <td class="success" id="fm-pe">—</td>
-                            <td class="success" id="fm-cat-pe">—</td>
+                            <td class="secondary">Fund</td>
+                            <td id="fm-1y" class="num" style="font-weight:600;">—</td>
+                            <td id="fm-3y" class="num" style="font-weight:600;">—</td>
+                            <td id="fm-5y" class="num" style="font-weight:600;">—</td>
+                            <td id="fm-10y" class="num" style="font-weight:600;">—</td>
                         </tr>
                         <tr>
-                            <td>PB</td>
-                            <td class="success" id="fm-pb">—</td>
-                            <td class="success" id="fm-cat-pb">—</td>
-                        </tr>
-                        <tr>
-                            <td>Price/Sale</td>
-                            <td class="success" id="fm-ps">—</td>
-                            <td class="success" id="fm-cat-ps">—</td>
-                        </tr>
-                        <tr>
-                            <td>Price/Cash Flow</td>
-                            <td class="success" id="fm-pcf">—</td>
-                            <td class="success" id="fm-cat-pcf">—</td>
-                        </tr>
-                        <tr>
-                            <td>Dividend Yield</td>
-                            <td class="success" id="fm-dy">—</td>
-                            <td class="success" id="fm-cat-dy">—</td>
-                        </tr>
-                        <tr>
-                            <td>ROE</td>
-                            <td id="fm-sg">—</td>
-                            <td id="fm-cat-sg">—</td>
+                            <td class="secondary">Benchmark</td>
+                            <td id="fmb-1y" class="num secondary">—</td>
+                            <td id="fmb-3y" class="num secondary">—</td>
+                            <td id="fmb-5y" class="num secondary">—</td>
+                            <td id="fmb-10y" class="num secondary">—</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- ② Quantitative Metrics Grid -->
-            <h3 class="fm-section-title">📐 Quantitative Indicators</h3>
-            <div
-                style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:22px;">
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Sharpe Ratio</div>
-                    <div class="fmp-val" id="fm-sharpe" style="color:var(--accent);">—</div>
-                    <div class="fmp-cat" id="fm-cat-sharpe" style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Cat: —</div>
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Sortino Ratio</div>
-                    <div class="fmp-val" id="fm-sortino" style="color:var(--info);">—</div>
-                    <div class="fmp-cat" id="fm-cat-sortino" style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Cat: —</div>
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Beta</div>
-                    <div class="fmp-val" id="fm-beta" style="color:var(--warning);">—</div>
-                    <div class="fmp-cat" id="fm-cat-beta" style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Cat: —</div>
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Alpha (%)</div>
-                    <div class="fmp-val" id="fm-alpha" style="color:var(--success);">—</div>
-                    <div class="fmp-cat" id="fm-cat-alpha" style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Cat: —</div>
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Std Deviation</div>
-                    <div class="fmp-val" id="fm-stddev" style="color:var(--warning);">—</div>
-                    <div class="fmp-cat" id="fm-cat-stddev" style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Cat: —</div>
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Max Drawdown</div>
-                    <div class="fmp-val" id="fm-drawdown" style="color:var(--danger);">—</div>
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Volatility</div>
-                    <div class="fmp-val" id="fm-volatility" style="color:var(--warning);">—</div>
-
-                </div>
-                <div class="fm-metric-pill">
-                    <div class="fmp-label">Benchmark</div>
-                    <div class="fmp-val" id="fm-bench-label" style="font-size:0.72rem;color:var(--text-secondary);">—
-                    </div>
-                </div>
-            </div>
-
-            <!-- ③ Rolling Returns -->
-            <h3 class="fm-section-title">📅 Trailing CAGR Returns</h3>
-            <div style="overflow-x:auto;margin-bottom:22px;">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Period</th>
-                            <th>1 Year</th>
-                            <th>3 Year</th>
-                            <th>5 Year</th>
-                            <th>10 Year</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td style="color:var(--text-secondary);font-size:0.82rem;">Fund CAGR</td>
-                            <td id="fm-1y" class="num" style="font-weight:700;">—</td>
-                            <td id="fm-3y" class="num" style="font-weight:700;">—</td>
-                            <td id="fm-5y" class="num" style="font-weight:700;">—</td>
-                            <td id="fm-10y" class="num" style="font-weight:700;">—</td>
-                        </tr>
-                        <tr>
-                            <td style="color:var(--text-secondary);font-size:0.82rem;">Benchmark</td>
-                            <td id="fmb-1y" class="num" style="font-weight:700;color:var(--text-secondary);">—</td>
-                            <td id="fmb-3y" class="num" style="font-weight:700;color:var(--text-secondary);">—</td>
-                            <td id="fmb-5y" class="num" style="font-weight:700;color:var(--text-secondary);">—</td>
-                            <td id="fmb-10y" class="num" style="font-weight:700;color:var(--text-secondary);">—</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- ④ Full Performance Section -->
-            <h3 class="fm-section-title">📊 Performance</h3>
-            <div style="margin-bottom:22px;">
-                <!-- Tab buttons -->
-                <div id="fm-perf-tabs" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-                    <button class="fm-perf-tab active" data-tab="lumpsum" onclick="switchPerfTab('lumpsum',this)"
-                        style="padding:6px 16px;border-radius:20px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:0.78rem;cursor:pointer;">Lumpsum</button>
-                    <button class="fm-perf-tab" data-tab="yearly" onclick="switchPerfTab('yearly',this)"
-                        style="padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:0.78rem;cursor:pointer;">Yearly
-                        Returns</button>
-                    <button class="fm-perf-tab" data-tab="sip" onclick="switchPerfTab('sip',this)"
-                        style="padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:0.78rem;cursor:pointer;">SIP
-                        Returns</button>
-                </div>
-
-                <!-- Lumpsum annualised tab -->
-                <div id="fm-perf-lumpsum" class="fm-perf-panel" style="overflow-x:auto;">
-                    <table class="data-table" id="fm-perf-lumpsum-table" style="font-size:0.82rem;">
-                        <thead>
-                            <tr>
-                                <th>Period</th>
-                                <th class="num">Absolute(%)</th>
-                                <th class="num">Annualised(%)</th>
-                                <th class="num">Category Avg(%)</th>
-                                <th class="num">Rank</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fm-perf-lumpsum-body">
-                            <tr>
-                                <td colspan="5" class="empty-state">Loading...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Yearly returns tab -->
-                <div id="fm-perf-yearly" class="fm-perf-panel" style="display:none;overflow-x:auto;">
-                    <table class="data-table" style="font-size:0.82rem;">
-                        <thead>
-                            <tr>
-                                <th>Year</th>
-                                <th class="num">Return(%)</th>
-                                <th class="num">Category Avg(%)</th>
-                                <th class="num">Rank</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fm-perf-yearly-body">
-                            <tr>
-                                <td colspan="4" class="empty-state">Loading...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- SIP returns tab -->
-                <div id="fm-perf-sip" class="fm-perf-panel" style="display:none;overflow-x:auto;">
-                    <table class="data-table" style="font-size:0.82rem;">
-                        <thead>
-                            <tr>
-                                <th>Period</th>
-                                <th class="num">Invested (₹)</th>
-                                <th class="num">Current Value (₹)</th>
-                                <th class="num">Absolute(%)</th>
-                                <th class="num">XIRR(%)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fm-perf-sip-body">
-                            <tr>
-                                <td colspan="5" class="empty-state">Loading...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- ⑤ Sector Allocation -->
-
-            <h3 class="fm-section-title">🏭 Sector Allocation</h3>
-            <div id="fm-sectors" style="margin-bottom:22px;">
-                <div class="empty-state">Loading sector data...</div>
-            </div>
-
-            <!-- ⑤ Fund Growth vs Benchmark Chart -->
-            <h3 class="fm-section-title" id="fm-sip-title">📈 Fund Performance vs Benchmark</h3>
-            <div
-                style="position:relative;height:220px;margin-bottom:22px;background:var(--bg-secondary);border-radius:12px;padding:12px;">
+            <h3 class="fm-section-title" id="fm-sip-title">Fund performance vs benchmark</h3>
+            <div class="fm-chart-box">
                 <canvas id="fm-sip-chart"></canvas>
-                <div class="empty-state" id="fm-sip-empty" style="display:none;">Chart unavailable — benchmark data
-                    could not be loaded.</div>
+                <div class="empty-state" id="fm-sip-empty" style="display:none;">Chart unavailable — benchmark data could not be loaded.</div>
             </div>
 
-            <!-- ⑥ Portfolio Disclosure — Top 20 Holdings -->
-            <h3 class="fm-section-title">💼 Portfolio Disclosure — Top Holdings</h3>
-            <div style="max-height:280px;overflow-y:auto;border-radius:8px;border:1px solid var(--border);">
+            <h3 class="fm-section-title">Risk indicators</h3>
+            <div class="fm-metric-grid">
+                <div class="fm-metric-pill"><div class="fmp-label">Sharpe ratio</div><div class="fmp-val" id="fm-sharpe">—</div><div class="fmp-cat" id="fm-cat-sharpe">Cat: —</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Sortino ratio</div><div class="fmp-val" id="fm-sortino">—</div><div class="fmp-cat" id="fm-cat-sortino">Cat: —</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Beta</div><div class="fmp-val" id="fm-beta">—</div><div class="fmp-cat" id="fm-cat-beta">Cat: —</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Alpha</div><div class="fmp-val" id="fm-alpha">—</div><div class="fmp-cat" id="fm-cat-alpha">Cat: —</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Std deviation</div><div class="fmp-val" id="fm-stddev">—</div><div class="fmp-cat" id="fm-cat-stddev">Cat: —</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Max drawdown</div><div class="fmp-val text-danger" id="fm-drawdown">—</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Volatility</div><div class="fmp-val" id="fm-volatility">—</div></div>
+                <div class="fm-metric-pill"><div class="fmp-label">Benchmark</div><div class="fmp-val" id="fm-bench-label" style="font-size:0.78rem;font-weight:500;color:var(--text-secondary);">—</div></div>
+            </div>
+
+            <h3 class="fm-section-title">Performance</h3>
+            <div class="seg" id="fm-perf-tabs" style="margin-bottom:12px;">
+                <button class="fm-perf-tab active" data-tab="lumpsum" onclick="switchPerfTab('lumpsum',this)">Lumpsum</button>
+                <button class="fm-perf-tab" data-tab="yearly" onclick="switchPerfTab('yearly',this)">Calendar year</button>
+                <button class="fm-perf-tab" data-tab="sip" onclick="switchPerfTab('sip',this)">SIP</button>
+            </div>
+
+            <div id="fm-perf-lumpsum" class="fm-perf-panel fm-table-wrap">
+                <table class="data-table" id="fm-perf-lumpsum-table">
+                    <thead>
+                        <tr><th>Period</th><th class="num">Absolute (%)</th><th class="num">Annualised (%)</th><th class="num">Category avg (%)</th><th class="num">Rank</th></tr>
+                    </thead>
+                    <tbody id="fm-perf-lumpsum-body"><tr><td colspan="5" class="empty-state">Loading…</td></tr></tbody>
+                </table>
+            </div>
+            <div id="fm-perf-yearly" class="fm-perf-panel fm-table-wrap" style="display:none;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Year</th><th class="num">Return (%)</th><th class="num">Category avg (%)</th><th class="num">Rank</th></tr>
+                    </thead>
+                    <tbody id="fm-perf-yearly-body"><tr><td colspan="4" class="empty-state">Loading…</td></tr></tbody>
+                </table>
+            </div>
+            <div id="fm-perf-sip" class="fm-perf-panel fm-table-wrap" style="display:none;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Period</th><th class="num">Invested (₹)</th><th class="num">Current value (₹)</th><th class="num">Absolute (%)</th><th class="num">XIRR (%)</th></tr>
+                    </thead>
+                    <tbody id="fm-perf-sip-body"><tr><td colspan="5" class="empty-state">Loading…</td></tr></tbody>
+                </table>
+            </div>
+
+            <h3 class="fm-section-title">Valuation vs category</h3>
+            <div class="fm-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Measure</th><th class="num">Fund</th><th class="num">Category avg</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>P/E</td><td class="num" id="fm-pe">—</td><td class="num secondary" id="fm-cat-pe">—</td></tr>
+                        <tr><td>P/B</td><td class="num" id="fm-pb">—</td><td class="num secondary" id="fm-cat-pb">—</td></tr>
+                        <tr><td>Price / sales</td><td class="num" id="fm-ps">—</td><td class="num secondary" id="fm-cat-ps">—</td></tr>
+                        <tr><td>Price / cash flow</td><td class="num" id="fm-pcf">—</td><td class="num secondary" id="fm-cat-pcf">—</td></tr>
+                        <tr><td>Dividend yield</td><td class="num" id="fm-dy">—</td><td class="num secondary" id="fm-cat-dy">—</td></tr>
+                        <tr><td>ROE</td><td class="num" id="fm-sg">—</td><td class="num secondary" id="fm-cat-sg">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="fm-section-title">Sector allocation</h3>
+            <div id="fm-sectors"><div class="empty-state">Loading sector data…</div></div>
+
+            <h3 class="fm-section-title">Top holdings</h3>
+            <div class="fm-table-wrap" style="max-height:320px;">
                 <table class="data-table" id="fm-holdings-table">
                     <thead>
-                        <tr>
-                            <th>Asset</th>
-                            <th style="text-align:right;">Weight (%)</th>
-                            <th style="text-align:right;min-width:90px;">Bar</th>
-                        </tr>
+                        <tr><th>Asset</th><th class="num">Weight (%)</th><th style="min-width:110px;"></th></tr>
                     </thead>
-                    <tbody id="fm-holdings-body">
-                        <tr>
-                            <td colspan="3">
-                                <div class="empty-state">Loading...</div>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tbody id="fm-holdings-body"><tr><td colspan="3"><div class="empty-state">Loading…</div></td></tr></tbody>
                 </table>
             </div>
         </div>
     </div>
-
 
     <script>
         // ── Globals ──────────────────────────────────────────────────────────────────
@@ -1120,14 +817,42 @@
 
         function el(id) { return document.getElementById(id); }
 
+        // ── Chart theme ──────────────────────────────────────────────────────────────
+        // Categorical palette, fixed order (validated for CVD separation on the dark card surface)
+        const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+        const CHART_SURFACE = '#14161a';
+        const GRID = 'rgba(255,255,255,0.06)';
+        const TICK = '#8a909b';
+        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+        Chart.defaults.font.size = 11;
+        Chart.defaults.color = TICK;
+        Chart.defaults.borderColor = GRID;
+        Object.assign(Chart.defaults.plugins.tooltip, {
+            backgroundColor: '#1c1f25', borderColor: '#31353d', borderWidth: 1,
+            titleColor: '#ecedef', bodyColor: '#a3a9b4', padding: 10, cornerRadius: 8,
+            boxPadding: 4, usePointStyle: true,
+        });
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.plugins.legend.labels.boxWidth = 8;
+        Chart.defaults.plugins.legend.labels.color = '#a3a9b4';
+
         // ── Tabs ─────────────────────────────────────────────────────────────────────
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
+        (function initUserChip() {
+            const u = localStorage.getItem('mf_username') || 'You';
+            el('user-name').textContent = u;
+            el('user-avatar').textContent = u.trim().charAt(0).toUpperCase() || '·';
+        })();
+
         function switchTab(tab) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+            if (activeBtn) el('topbar-title').textContent = activeBtn.textContent.trim();
+            document.body.classList.remove('nav-open');
             window.scrollTo(0, 0);
 
             if (tab === 'risk' && el('risk-fund-body').querySelector('.empty-state')) loadRisk();
@@ -1260,7 +985,7 @@
             const xirrText = h.xirr != null ? `<span class="${colorClass(h.xirr)}">${fmtPct(h.xirr)}</span>` : '—';
             return `<tr onclick="openFundModal('${h.isin}')" style="cursor:pointer;" title="Click for Deep Dive Details" class="clickable-row">
     <td class="fund-name-cell">
-      <div class="name" style="color:var(--accent-light); text-decoration:underline; text-underline-offset:3px;">${h.name}</div>
+      <div class="name">${h.name}</div>
       <span class="cat-badge">${h.category || 'N/A'}</span>
     </td>
     <td class="num">${fmtNum(h.units)}</td>
@@ -1270,17 +995,25 @@
     <td class="num">${fmt(h.current_value)}</td>
     <td class="num ${gainColor}">${fmt(h.gain)}</td>
     <td class="${gainColor} num">${fmtPct(h.gain_pct)}</td>
-    <td>${xirrText}</td>
+    <td class="num">${xirrText}</td>
   </tr>`;
         }
 
         // ── Asset Allocation Chart ────────────────────────────────────────────────────
         async function loadAllocation() {
             const data = await apiFetch('/api/allocation');
-            const COLORS = [
-                '#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b',
-                '#f43f5e', '#a78bfa', '#34d399', '#fbbf24', '#60a5fa',
-            ];
+            // Fold anything past the 7th category into "Other" so no hue is ever generated or cycled
+            if (data.length > SERIES.length) {
+                const head = data.slice(0, SERIES.length - 1);
+                const tail = data.slice(SERIES.length - 1);
+                head.push({
+                    category: 'Other',
+                    value: tail.reduce((s, d) => s + (+d.value || 0), 0),
+                    pct: +tail.reduce((s, d) => s + (+d.pct || 0), 0).toFixed(2),
+                });
+                data.length = 0; data.push(...head);
+            }
+            const COLORS = SERIES;
 
             if (allocChart) allocChart.destroy();
             allocChart = new Chart(el('alloc-chart'), {
@@ -1290,14 +1023,16 @@
                     datasets: [{
                         data: data.map(d => d.value),
                         backgroundColor: COLORS.slice(0, data.length),
-                        borderColor: '#0a0e1a',
-                        borderWidth: 3,
-                        hoverOffset: 8,
+                        borderColor: CHART_SURFACE,
+                        borderWidth: 2,
+                        borderRadius: 4,
+                        hoverOffset: 4,
                     }],
                 },
                 options: {
                     responsive: true,
-                    cutout: '68%',
+                    maintainAspectRatio: false,
+                    cutout: '70%',
                     plugins: {
                         legend: { display: false },
                         tooltip: {
@@ -1312,9 +1047,10 @@
             // Custom legend
             const legend = el('alloc-legend');
             legend.innerHTML = data.map((d, i) => `
-    <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);">
-      <span style="width:10px;height:10px;border-radius:3px;background:${COLORS[i]};flex-shrink:0;"></span>
-      <span>${d.category} <span style="color:var(--text-muted)">${d.pct}%</span></span>
+    <div class="legend-row">
+      <span class="sw" style="background:${COLORS[i]};"></span>
+      <span class="lbl" title="${d.category}">${d.category}</span>
+      <span class="val">${d.pct}%</span>
     </div>
   `).join('');
         }
@@ -1331,17 +1067,20 @@
                     datasets: [{
                         label: 'Amount Invested',
                         data: data.map(d => d.invested),
-                        borderColor: '#6366f1',
-                        backgroundColor: 'rgba(99,102,241,0.12)',
-                        borderWidth: 2.5,
+                        borderColor: SERIES[0],
+                        backgroundColor: 'rgba(51,140,237,0.10)',
+                        borderWidth: 2,
                         fill: true,
-                        tension: 0.4,
+                        tension: 0.3,
                         pointRadius: 0,
                         pointHoverRadius: 5,
+                        pointHoverBorderColor: CHART_SURFACE,
+                        pointHoverBorderWidth: 2,
                     }],
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: { display: false },
@@ -1351,13 +1090,13 @@
                     },
                     scales: {
                         x: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: '#475569', maxTicksLimit: 8 },
+                            grid: { display: false },
+                            ticks: { maxTicksLimit: 8 },
                         },
                         y: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            grid: { color: GRID },
+                            border: { display: false },
                             ticks: {
-                                color: '#475569',
                                 callback: v => '₹' + (v >= 100000 ? (v / 100000).toFixed(1) + 'L' : (v / 1000).toFixed(0) + 'K'),
                             },
                         },
@@ -1410,7 +1149,7 @@
                     const interpretNote = f.interpretation_note ? `<div class="interp-note">${f.interpretation_note}</div>` : '';
                     return `<tr onclick="openFundModal('${isin}')" style="cursor:pointer;" title="Click for Deep Dive Details" class="clickable-row">
         <td class="fund-name-cell">
-          <div class="name" style="color:var(--accent-light);text-decoration:underline;text-underline-offset:3px;">${f.name}</div>
+          <div class="name">${f.name}</div>
           ${interpretNote}
         </td>
         <td style="color:var(--text-secondary);font-size:0.8rem;">${f.category || '—'}</td>
@@ -1539,11 +1278,11 @@
                 statusDiv.innerHTML = '';
                 (d.funds_with_data || []).forEach(fn => {
                     statusDiv.insertAdjacentHTML('beforeend',
-                        `<span style="background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);padding:4px 10px;border-radius:20px;font-size:0.78rem;">✅ ${fn.split(' - ')[0]}</span>`);
+                        `<span class="badge" style="color:var(--success);">● ${fn.split(' - ')[0]}</span>`);
                 });
                 (d.funds_without_data || []).forEach(fn => {
                     statusDiv.insertAdjacentHTML('beforeend',
-                        `<span style="background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.3);padding:4px 10px;border-radius:20px;font-size:0.78rem;">⚠️ ${fn.split(' - ')[0]} (no data)</span>`);
+                        `<span class="badge" style="color:var(--danger);">○ ${fn.split(' - ')[0]} · no data</span>`);
                 });
 
                 // Build heatmap matrix
@@ -1555,10 +1294,10 @@
                 });
 
                 const getColor = pct => {
-                    if (pct >= 40) return { bg: 'rgba(239,68,68,0.4)', text: '#fca5a5' };
-                    if (pct >= 25) return { bg: 'rgba(245,158,11,0.3)', text: '#fcd34d' };
-                    if (pct >= 10) return { bg: 'rgba(99,102,241,0.25)', text: '#a5b4fc' };
-                    return { bg: 'rgba(16,185,129,0.15)', text: '#6ee7b7' };
+                    if (pct >= 40) return { bg: 'rgba(239,93,104,0.32)', text: '#f8b4b9' };
+                    if (pct >= 25) return { bg: 'rgba(240,169,46,0.24)', text: '#f6cd85' };
+                    if (pct >= 10) return { bg: 'rgba(51,140,237,0.18)', text: '#9cc5f5' };
+                    return { bg: 'rgba(47,191,113,0.12)', text: '#7fd9a6' };
                 };
 
                 const shortName = fn => {
@@ -1609,10 +1348,10 @@
                     topPairs.forEach(p => {
                         const severity = p.overlap_pct >= 40 ? '🔴' : p.overlap_pct >= 25 ? '🟡' : '🟢';
                         const sharedHtml = (p.top_shared || []).slice(0, 6).map(s =>
-                            `<span style="background:rgba(99,102,241,.15);color:#a5b4fc;padding:3px 8px;border-radius:12px;font-size:0.75rem;">${s.name} (${s.weight_a}% / ${s.weight_b}%)</span>`
+                            `<span class="badge">${s.name} <span class="muted">${s.weight_a}% / ${s.weight_b}%</span></span>`
                         ).join('');
                         pairsDiv.insertAdjacentHTML('beforeend', `
-                        <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:16px 20px;">
+                        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:14px 18px;">
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                                 <div style="font-size:0.88rem;font-weight:600;color:var(--text-primary);">${severity} ${shortName(p.fund_a)} ↔ ${shortName(p.fund_b)}</div>
                                 <div style="font-size:1.2rem;font-weight:700;color:${p.overlap_pct >= 40 ? '#f87171' : p.overlap_pct >= 25 ? '#fcd34d' : '#6ee7b7'}">${p.overlap_pct}% overlap</div>
@@ -1632,7 +1371,7 @@
                 } else {
                     multiStocks.forEach(([stock, fundList]) => {
                         stocksDiv.insertAdjacentHTML('beforeend',
-                            `<span style="background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.2);color:var(--text-secondary);padding:5px 12px;border-radius:20px;font-size:0.78rem;" title="Held by: ${fundList.join(', ')}">${stock} <span style="color:#818cf8;font-weight:600;">(${fundList.length})</span></span>`);
+                            `<span class="badge" title="Held by: ${fundList.join(', ')}">${stock} <span style="color:var(--text-primary);font-weight:600;">×${fundList.length}</span></span>`);
                     });
                 }
 
@@ -1779,7 +1518,7 @@
                             {
                                 label: 'Bull (90th %ile)',
                                 data: pd.bull_path,
-                                borderColor: 'rgba(52, 211, 153, 0.6)',
+                                borderColor: '#2fbf71',
                                 backgroundColor: 'transparent',
                                 borderWidth: 1.5,
                                 borderDash: [5, 5],
@@ -1788,16 +1527,16 @@
                             {
                                 label: 'Median (50th %ile)',
                                 data: pd.median_path,
-                                borderColor: '#818cf8',
-                                backgroundColor: 'rgba(99, 102, 241, 0.1)',
-                                borderWidth: 3,
+                                borderColor: SERIES[0],
+                                backgroundColor: 'rgba(51,140,237,0.08)',
+                                borderWidth: 2,
                                 fill: true,
                                 pointRadius: 0
                             },
                             {
                                 label: 'Bear (10th %ile)',
                                 data: pd.bear_path,
-                                borderColor: 'rgba(248, 113, 113, 0.6)',
+                                borderColor: '#ef5d68',
                                 backgroundColor: 'transparent',
                                 borderWidth: 1.5,
                                 borderDash: [5, 5],
@@ -1810,14 +1549,15 @@
                         maintainAspectRatio: false,
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
-                            legend: { position: 'top', labels: { color: 'rgba(255,255,255,0.7)', boxWidth: 12 } },
+                            legend: { position: 'top', align: 'end' },
                             tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.raw) } }
                         },
                         scales: {
-                            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', maxTicksLimit: 10 } },
+                            x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, callback: function (v, i) { const y = labels[i]; return y && (labels.length < 150 || (i / 12) % 2 === 0) ? y : null; } } },
                             y: {
-                                grid: { color: 'rgba(255,255,255,0.05)' },
-                                ticks: { color: '#64748b', callback: v => '₹' + (v >= 10000000 ? (v / 10000000).toFixed(1) + 'Cr' : (v >= 100000 ? (v / 100000).toFixed(1) + 'L' : v)) }
+                                grid: { color: GRID },
+                                border: { display: false },
+                                ticks: { callback: v => '₹' + (v >= 10000000 ? (v / 10000000).toFixed(1) + 'Cr' : (v >= 100000 ? (v / 100000).toFixed(1) + 'L' : v)) }
                             }
                         }
                     }
@@ -1939,8 +1679,8 @@
 
                 container.innerHTML = `
                     <div style="text-align:center;margin-bottom:20px;">
-                        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px;">Total Lifetime Dividends Received</div>
-                        <div style="font-size:2rem;font-weight:700;color:var(--accent);">${fmt(d.total_dividends_received)}</div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:4px;">Total lifetime dividends received</div>
+                        <div class="num" style="font-size:1.9rem;font-weight:650;letter-spacing:-0.02em;">${fmt(d.total_dividends_received)}</div>
                     </div>
                     <div style="position:relative;height:250px;">
                         <canvas id="div-chart"></canvas>
@@ -1959,8 +1699,9 @@
                         datasets: [{
                             label: 'Dividends (₹)',
                             data: pd.amounts,
-                            backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                            borderRadius: 4
+                            backgroundColor: SERIES[0],
+                            borderRadius: { topLeft: 4, topRight: 4 },
+                            maxBarThickness: 36
                         }]
                     },
                     options: {
@@ -1968,13 +1709,14 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { display: false },
-                            tooltip: { callbacks: { label: ctx => ' ₹ ' + fmt(ctx.raw) } }
+                            tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } }
                         },
                         scales: {
-                            x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                            x: { grid: { display: false } },
                             y: {
-                                grid: { color: 'rgba(255,255,255,0.05)' },
-                                ticks: { color: '#64748b', callback: v => (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v) }
+                                grid: { color: GRID },
+                                border: { display: false },
+                                ticks: { callback: v => (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v) }
                             }
                         }
                     }
@@ -2232,11 +1974,11 @@
                     const maxW = Math.max(...d.sector_allocation.map(s => s.weight));
                     sectors.innerHTML = d.sector_allocation.slice(0, 12).map(s => `
                         <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
-                            <div style="width:160px;font-size:0.8rem;color:var(--text-secondary);flex-shrink:0;text-align:right;">${s.sector}</div>
-                            <div style="flex:1;background:var(--bg-primary);border-radius:4px;height:14px;overflow:hidden;">
-                                <div style="width:${(s.weight / maxW * 100).toFixed(1)}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--info));border-radius:4px;transition:width 0.5s ease;"></div>
+                            <div style="width:170px;font-size:0.8rem;color:var(--text-secondary);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${s.sector}">${s.sector}</div>
+                            <div style="flex:1;background:var(--bg-secondary);border-radius:4px;height:8px;overflow:hidden;">
+                                <div style="width:${(s.weight / maxW * 100).toFixed(1)}%;height:100%;background:var(--accent);border-radius:4px;transition:width 0.5s ease;"></div>
                             </div>
-                            <div style="width:44px;font-size:0.8rem;font-weight:700;color:var(--info);">${s.weight.toFixed(1)}%</div>
+                            <div class="num" style="width:48px;text-align:right;font-size:0.8rem;font-weight:600;color:var(--text-primary);">${s.weight.toFixed(1)}%</div>
                         </div>`).join('');
                 } else {
                     sectors.innerHTML = '<div class="empty-state">Sector data unavailable from Morningstar</div>';
@@ -2257,27 +1999,28 @@
                         {
                             label: isSip ? 'SIP in Fund' : 'Fund NAV Growth',
                             data: sip.fund_value,
-                            borderColor: '#6366f1',
-                            backgroundColor: 'rgba(99,102,241,0.1)',
-                            tension: 0.35, pointRadius: 0, fill: true
+                            borderColor: SERIES[0],
+                            backgroundColor: 'rgba(51,140,237,0.08)',
+                            borderWidth: 2, tension: 0.3, pointRadius: 0, fill: true
                         }
                     ];
                     if (hasBench) datasets.push({
                         label: sip.benchmark_name,
                         data: sip.benchmark_value,
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245,158,11,0.06)',
-                        tension: 0.35, pointRadius: 0, fill: true
+                        borderColor: SERIES[1],
+                        backgroundColor: 'transparent',
+                        borderWidth: 2, tension: 0.3, pointRadius: 0, fill: false
                     });
                     _sipChart = new Chart(sipCanvas, {
                         type: 'line',
                         data: { labels: sip.labels, datasets },
                         options: {
                             responsive: true, maintainAspectRatio: false,
-                            plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: { legend: { position: 'top', align: 'end' } },
                             scales: {
-                                x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
-                                y: { ticks: { color: '#64748b', callback: v => '₹' + v.toLocaleString('en-IN') }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                                x: { ticks: { maxTicksLimit: 8, maxRotation: 0 }, grid: { display: false } },
+                                y: { ticks: { callback: v => '₹' + v.toLocaleString('en-IN') }, grid: { color: GRID }, border: { display: false } }
                             }
                         }
                     });
@@ -2296,9 +2039,9 @@
                     const maxHW = Math.max(...d.holdings.map(h => h.weight));
                     hBody.innerHTML = d.holdings.map(h => `<tr>
                         <td style="color:var(--text-primary);padding:8px 10px;">${h.asset}</td>
-                        <td class="num" style="text-align:right;color:var(--info);padding:8px 10px;">${h.weight.toFixed(2)}%</td>
+                        <td class="num" style="text-align:right;padding:8px 10px;">${h.weight.toFixed(2)}%</td>
                         <td style="padding:8px 10px;min-width:90px;">
-                            <div style="background:var(--bg-primary);border-radius:3px;height:8px;">
+                            <div style="background:var(--bg-secondary);border-radius:3px;height:6px;">
                                 <div style="width:${(h.weight / maxHW * 100).toFixed(1)}%;height:100%;background:var(--accent);border-radius:3px;"></div>
                             </div>
                         </td>
@@ -2442,14 +2185,9 @@
 
         function switchPerfTab(tab, btn) {
             document.querySelectorAll('.fm-perf-panel').forEach(p => p.style.display = 'none');
-            document.querySelectorAll('.fm-perf-tab').forEach(b => {
-                b.style.background = 'transparent';
-                b.style.color = 'var(--text-secondary)';
-                b.style.borderColor = 'var(--border)';
-            });
+            document.querySelectorAll('.fm-perf-tab').forEach(b => b.classList.toggle('active', b === btn));
             const panel = document.getElementById(`fm-perf-${tab}`);
             if (panel) panel.style.display = 'block';
-            if (btn) { btn.style.background = 'var(--accent)'; btn.style.color = '#fff'; btn.style.borderColor = 'var(--accent)'; }
         }
 
         function closeFundModal() {
@@ -2465,6 +2203,9 @@
         // Close on clicking outside
         el('fund-modal').addEventListener('click', e => {
             if (e.target.id === 'fund-modal') closeFundModal();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && el('fund-modal').style.display !== 'none') closeFundModal();
         });
 
         // ── Fund Browser Tab ─────────────────────────────────────────────────────────
@@ -2543,7 +2284,7 @@
                         </div>
                     </div>
                     <div style="margin-top:12px;text-align:right;">
-                        <span style="font-size:0.75rem;color:var(--accent);font-weight:600;letter-spacing:0.3px;">🔍 Deep Dive &rarr;</span>
+                        <span style="font-size:0.78rem;color:var(--accent-light);font-weight:500;">View details &rarr;</span>
                     </div>
                 </div>`;
             }).join('');
@@ -2552,7 +2293,6 @@
         // ── Boot ──────────────────────────────────────────────────────────────────────
         window.addEventListener('DOMContentLoaded', init);
     </script>
-    </div>
 
 </body>
 

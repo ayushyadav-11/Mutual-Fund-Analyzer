@@ -8,160 +8,135 @@
   <meta name="description"
     content="Upload your CAMS/KFintech Consolidated Account Statement PDF to analyze your mutual fund portfolio with full risk analytics." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    .auth-container {
-      max-width: 400px;
-      margin: 40px auto;
-      background: var(--bg-card);
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .auth-container h2 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .auth-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .auth-tab {
-      flex: 1;
-      padding: 10px;
-      text-align: center;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      color: var(--text-muted);
-    }
-
-    .auth-tab.active {
-      border-bottom: 2px solid var(--accent);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    .auth-form input {
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg-secondary);
-      color: var(--text-primary);
-    }
-
-    .auth-form button {
-      padding: 12px;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-
-    .auth-form button:hover {
-      background: var(--accent-light);
-    }
-  </style>
 </head>
 
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+  </svg>
+
   <nav class="navbar">
     <a href="/" class="navbar-brand">
-      <div class="logo-icon">📊</div>
+      <span class="logo-icon"><svg><use href="#i-logo"/></svg></span>
       <span>MF Analyzer</span>
     </a>
     <ul class="navbar-nav">
-      <li id="nav-user-info" style="display:none; color:var(--text-muted); font-size: 0.9rem; margin-right: 15px;"></li>
+      <li id="nav-user-info" class="nav-user" style="display:none;"></li>
       <li><a href="/" class="active">Upload</a></li>
       <li><a href="/dashboard.html" id="nav-dashboard">Dashboard</a></li>
-      <li><a href="/family.html" id="nav-family">Family View</a></li>
-      <li><a href="#" id="nav-logout" style="display:none;">Logout</a></li>
+      <li><a href="/family.html" id="nav-family">Family</a></li>
+      <li><a href="#" id="nav-logout" style="display:none;">Log out</a></li>
     </ul>
   </nav>
 
   <main class="page">
-    <section class="upload-hero">
-      <div class="upload-container">
 
-        <!-- AUTHENTICATION SECTION -->
-        <div id="auth-section" class="auth-container">
-          <h2>Welcome to MF Analyzer</h2>
-          <div class="auth-tabs">
-            <div class="auth-tab active" id="tab-login">Login</div>
-            <div class="auth-tab" id="tab-signup">Sign Up</div>
+    <!-- AUTHENTICATION SECTION -->
+    <div id="auth-section">
+      <div class="auth-shell">
+        <section class="auth-aside">
+          <div class="eyebrow"><svg class="icon-svg" style="width:15px;height:15px"><use href="#i-lock"/></svg>Private portfolio analytics</div>
+          <h1>Understand every rupee in your mutual funds.</h1>
+          <p class="lede">Upload your CAMS or KFintech statement and get XIRR, risk, overlap and tax insights in one clean dashboard.</p>
+          <ul class="feature-list">
+            <li>
+              <span class="fi"><svg class="icon-svg"><use href="#i-chart"/></svg></span>
+              <div><h4>True returns</h4><p>Cash-flow accurate XIRR for every fund and your whole portfolio.</p></div>
+            </li>
+            <li>
+              <span class="fi"><svg class="icon-svg"><use href="#i-shield"/></svg></span>
+              <div><h4>Risk, benchmarked</h4><p>Sharpe, Sortino, beta and drawdown compared with each fund's category.</p></div>
+            </li>
+            <li>
+              <span class="fi"><svg class="icon-svg"><use href="#i-layers"/></svg></span>
+              <div><h4>Hidden overlap</h4><p>See when two funds quietly hold the same stocks.</p></div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="auth-main">
+          <div class="auth-card">
+            <h2>Welcome back</h2>
+            <p class="sub">Sign in to analyse your portfolio.</p>
+
+            <div class="seg auth-tabs">
+              <div class="auth-tab active" id="tab-login">Log in</div>
+              <div class="auth-tab" id="tab-signup">Sign up</div>
+            </div>
+
+            <div id="auth-config-error" class="alert-error" style="display:none;">
+              Auth service unavailable. Check that <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> are set
+              in your backend environment variables.
+            </div>
+            <form id="auth-form" class="auth-form" onsubmit="handleAuthSubmit(event)">
+              <input type="text" id="auth-username" class="input" placeholder="Username" style="display:none;" />
+              <div class="field">
+                <label for="auth-email">Email</label>
+                <input type="email" id="auth-email" class="input" placeholder="you@example.com" required />
+              </div>
+              <div class="field">
+                <label for="auth-password">Password</label>
+                <input type="password" id="auth-password" class="input" placeholder="••••••••" required />
+              </div>
+              <button type="submit" id="auth-submit" class="btn btn-primary btn-block">Login</button>
+              <a href="#" id="forgot-password-link" class="link-muted" onclick="handleForgotPassword(event)">Forgot password?</a>
+            </form>
           </div>
+        </section>
+      </div>
+    </div>
 
-          <div id="auth-config-error"
-            style="display:none; color:#f87171; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:6px; padding:10px 14px; font-size:0.85rem; margin-bottom:12px;">
-            ⚠️ Auth service unavailable. Check that <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> are set
-            in your backend environment variables.
+    <!-- UPLOAD SECTION (HIDDEN INITIALLY) -->
+    <div id="upload-section" style="display:none;">
+      <section class="upload-hero">
+        <div class="upload-container">
+          <div class="upload-head">
+            <div class="upload-badge"><span class="dot"></span>Parsed on our server, never shared</div>
+            <h1>Analyse your portfolio</h1>
+            <p>Upload the CAS PDF from CAMS or KFintech to get XIRR, risk metrics and more.</p>
           </div>
-          <form id="auth-form" class="auth-form" onsubmit="handleAuthSubmit(event)">
-            <input type="text" id="auth-username" placeholder="Username" style="display:none;" />
-            <input type="email" id="auth-email" placeholder="Email Address" required />
-            <input type="password" id="auth-password" placeholder="Password" required />
-            <button type="submit" id="auth-submit">Login</button>
-            <a href="#" id="forgot-password-link"
-              style="text-align:center; font-size: 0.9em; color: var(--accent); margin-top: 10px;"
-              onclick="handleForgotPassword(event)">Forgot Password?</a>
-          </form>
-        </div>
-
-        <!-- UPLOAD SECTION (HIDDEN INITIALLY) -->
-        <div id="upload-section" style="display:none;">
-          <div class="upload-badge">🔒 Your data never leaves your device</div>
-          <h1>Mutual Fund<br />Portfolio Analyzer</h1>
-          <p>Upload your CAS PDF from CAMS or KFintech to get instant<br />portfolio analytics, XIRR, and risk metrics.
-          </p>
 
           <div class="card upload-card" id="upload-card">
             <div class="dropzone" id="dropzone">
-              <span class="drop-icon">📄</span>
+              <span class="drop-icon"><svg class="icon-svg" style="width:22px;height:22px"><use href="#i-file"/></svg></span>
               <h3>Drop your CAS PDF here</h3>
-              <p>or click to browse • PDF files only</p>
+              <p>or click to browse · PDF only</p>
               <input type="file" id="pdf-input" accept=".pdf" />
             </div>
 
             <div class="file-selected" id="file-selected" style="display:none;">
-              <span class="file-selected-icon">✅</span>
+              <span class="file-selected-icon"><svg class="icon-svg"><use href="#i-check"/></svg></span>
               <div>
                 <div class="file-selected-name" id="file-name-label"></div>
-                <div style="font-size:0.78rem;color:var(--text-muted);">Ready to upload</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Ready to analyse</div>
               </div>
             </div>
 
             <div class="password-group">
-              <label for="cas-password">CAS Password (if password-protected)</label>
+              <label for="cas-password">CAS password <span class="muted">(if protected)</span></label>
               <div class="input-wrap">
-                <input type="password" id="cas-password" placeholder="e.g. pan1234 + ddmmyyyy" autocomplete="off" />
-                <button class="eye-btn" id="eye-btn" type="button" title="Toggle visibility">👁️</button>
+                <input type="password" id="cas-password" placeholder="PAN in lowercase + DOB (ddmmyyyy)" autocomplete="off" />
+                <button class="eye-btn" id="eye-btn" type="button" title="Show or hide password"><svg class="icon-svg" style="width:16px;height:16px"><use href="#i-eye"/></svg></button>
               </div>
-              <p class="hint">
-                CAMS CAS password format: <strong>PAN lowercase</strong> + <strong>DOB (ddmmyyyy)</strong>
-              </p>
+              <p class="hint">CAMS format: <strong>PAN in lowercase</strong> followed by <strong>date of birth (ddmmyyyy)</strong></p>
             </div>
 
-            <button class="btn btn-primary upload-submit" id="upload-btn" disabled>
-              <span>🚀</span> Analyze Portfolio
-            </button>
+            <button class="btn btn-primary upload-submit" id="upload-btn" disabled>Analyse portfolio</button>
           </div>
 
-          <!-- Progress Overlay -->
-          <div class="card" id="progress-card" style="display:none;padding:40px;">
+          <!-- Progress -->
+          <div class="card upload-card" id="progress-card" style="display:none;">
             <div class="progress-overlay active">
               <div class="spinner"></div>
               <p class="progress-label" id="progress-label">Parsing your CAS PDF…</p>
@@ -171,25 +146,25 @@
 
           <div class="info-grid">
             <div class="card info-tile">
-              <div class="icon">🔐</div>
-              <h4>100% Private</h4>
-              <p>PDF is parsed locally on your server.</p>
+              <div class="icon"><svg class="icon-svg"><use href="#i-lock"/></svg></div>
+              <h4>Private</h4>
+              <p>Your PDF is parsed on our server and never shared.</p>
             </div>
             <div class="card info-tile">
-              <div class="icon">📥</div>
-              <h4>Get CAS PDF</h4>
-              <p>Request from CAMS or KFintech.</p>
+              <div class="icon"><svg class="icon-svg"><use href="#i-download"/></svg></div>
+              <h4>Get your CAS</h4>
+              <p>Request it free from CAMS or KFintech by email.</p>
             </div>
             <div class="card info-tile">
-              <div class="icon">📊</div>
-              <h4>Full Analytics</h4>
-              <p>XIRR, Sharpe, Beta, Allocation charts.</p>
+              <div class="icon"><svg class="icon-svg"><use href="#i-chart"/></svg></div>
+              <h4>Full analytics</h4>
+              <p>XIRR, Sharpe, beta, allocation and overlap.</p>
             </div>
           </div>
         </div>
+      </section>
+    </div>
 
-      </div>
-    </section>
   </main>
 
   <div class="toast" id="toast"></div>
