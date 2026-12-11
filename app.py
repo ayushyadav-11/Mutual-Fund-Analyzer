@@ -24,6 +24,15 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from core.parser import parse_cas, save_session, load_session, recompute_xirr
+from core.cost_basis import (
+    apply_opening_balances,
+    compute_opening,
+    holding_invested,
+    opening_value,
+    parse_date as parse_period_date,
+    INFLOW_TYPES,
+    OUTFLOW_TYPES,
+)
 from core.risk import compute_risk_metrics
 from data.database import initialize_database
 from data.data_collector import fetch_and_populate_mfapi_data, prefetch_deep_dive_for_user
@@ -213,11 +222,13 @@ _benchmark_cache = {}
 
 
 # ── MFAPI Live NAV Fetcher ───────────────────────────────────────────────────
-async def fetch_latest_navs_from_mfapi(holdings: list) -> None:
+async def fetch_latest_navs_from_mfapi(holdings: list, period_from=None) -> None:
     """
     Mutate holdings in-place to attach `live_nav` and `live_nav_date`
-    by fetching from mfapi.in async.
+    by fetching from mfapi.in async. When `period_from` is given, also value
+    each holding's opening balance at the exact NAV before that date.
     """
+    period_start = parse_period_date(period_from)
     if not holdings:
         return
 
@@ -270,6 +281,16 @@ async def fetch_latest_navs_from_mfapi(holdings: list) -> None:
                     hist = [{"date": month_map[ym]["dt"].strftime("%Y-%m-%d"), "nav": month_map[ym]["nav"]} 
                             for ym in sorted(month_map.keys())]
                     holding["historical_nav_series"] = hist[-60:]
+
+                    if period_start is not None:
+                        daily = []
+                        for entry in data:
+                            try:
+                                d = datetime.strptime(entry["date"], "%d-%m-%Y").date()
+                                daily.append({"date": d.isoformat(), "nav": float(entry["nav"])})
+                            except (ValueError, KeyError, TypeError):
+                                pass
+                        holding["opening"] = compute_opening(holding, period_start, daily_navs=daily)
             except Exception:
                 pass
 
@@ -321,7 +342,10 @@ async def parse_pdf(
     try:
         data = parse_cas(tmp_path, password=password)
         # Fetch live NAVs before saving
-        await fetch_latest_navs_from_mfapi(data.get("holdings", []))
+        await fetch_latest_navs_from_mfapi(
+            data.get("holdings", []),
+            period_from=(data.get("statement_period") or {}).get("from"),
+        )
         # Important: Recompute XIRR now that live NAVs are populated
         data = recompute_xirr(data)
         save_session(data, request.state.user_id, merge=merge)
@@ -397,25 +421,14 @@ def get_summary(request: Request):
     total_invested = 0.0
     current_value = 0.0
 
+    total_opening = 0.0
+
     for h in holdings:
-        # Sum of all BUY / SIP amounts = invested
-        invested = sum(
-            abs(t["amount"])
-            for t in h["transactions"]
-            if t["type"] in ("BUY", "SIP", "SWITCH_IN", "DIVR")
-        )
-        # Subtract redemptions
-        redeemed = sum(
-            abs(t["amount"])
-            for t in h["transactions"]
-            if t["type"] in ("SELL", "SWITCH_OUT")
-        )
-        if h["units"] <= 0.001:
-            net_invested = 0.0
-        else:
-            net_invested = invested - redeemed
-            
+        # Opening value (units held before the statement) + buys − redemptions
+        net_invested = holding_invested(h)
         total_invested += net_invested
+        if h["units"] > 0.001:
+            total_opening += opening_value(h)
 
         # Current value = units × live NAV (fallback to last known)
         curr_nav = h.get("live_nav") or _get_last_nav(h["transactions"])
@@ -439,6 +452,10 @@ def get_summary(request: Request):
         "abs_return_pct": round(abs_return_pct, 2),
         "xirr": data.get("portfolio_xirr"),
         "fund_count": len(holdings),
+        # Figures are for the statement period: units held before it start
+        # at their value on the period start date.
+        "opening_value": round(total_opening, 2),
+        "has_opening_balance": total_opening > 0,
     }
 
 
@@ -636,15 +653,7 @@ async def get_holdings(request: Request, background_tasks: BackgroundTasks):
             gain = 0.0
             gain_pct = 0.0
         else:
-            invested = sum(
-                abs(t["amount"])
-                for t in h["transactions"]
-                if t["type"] in ("BUY", "SIP", "SWITCH_IN", "DIVR")
-            ) - sum(
-                abs(t["amount"])
-                for t in h["transactions"]
-                if t["type"] in ("SELL", "SWITCH_OUT")
-            )
+            invested = holding_invested(h)
             current_value = h["units"] * curr_nav if curr_nav else 0.0
             gain = current_value - invested
             gain_pct = (gain / invested * 100) if invested > 0 else 0.0
@@ -758,18 +767,23 @@ def get_growth(request: Request):
     data = _load_or_404(request.state.user_id)
     all_txns = sorted(data["all_transactions"], key=lambda x: x.get("date") or "")
 
-    running_invested = 0.0
+    # Start from the value of units held before the statement period
+    running_invested = sum(opening_value(h) for h in data.get("holdings", []))
     growth = []
     seen_months = {}
+
+    period_start = parse_period_date((data.get("statement_period") or {}).get("from"))
+    if period_start and running_invested > 0:
+        seen_months[period_start.strftime("%Y-%m")] = running_invested
 
     for txn in all_txns:
         if not txn.get("date"):
             continue
         d = txn["date"][:7]  # YYYY-MM
         amt = abs(txn.get("amount") or 0)
-        if txn.get("type") in ("BUY", "SIP", "SWITCH_IN", "DIVR"):
+        if txn.get("type") in INFLOW_TYPES:
             running_invested += amt
-        elif txn.get("type") in ("SELL", "SWITCH_OUT"):
+        elif txn.get("type") in OUTFLOW_TYPES:
             running_invested -= amt
 
         seen_months[d] = max(seen_months.get(d, 0), running_invested)
@@ -907,17 +921,16 @@ async def get_taxes(request: Request):
     Computes current tax liability and exit loads based on FIFO sales of all holdings today.
     """
     data = _load_or_404(request.state.user_id)
-    txns = data.get("all_transactions", [])
     holdings = data.get("holdings", [])
-    
-    if not txns:
-        return {"error": "No transaction history to compute taxes"}
-        
+
+    if not any(h.get("units", 0) > 0.001 for h in holdings):
+        return {"error": "No active holdings to compute taxes"}
+
     # Build dictionary of current NAVs using live_nav from session data
     current_navs = {h["name"]: h.get("live_nav") or _get_last_nav(h.get("transactions", [])) or 0 for h in holdings}
-    
-    result = calculate_taxes_and_loads(txns, current_navs)
-    return result
+
+    period_from = (data.get("statement_period") or {}).get("from")
+    return calculate_taxes_and_loads(holdings, current_navs, period_from=period_from)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1719,7 +1732,7 @@ def chat_with_advisor(request: Request, req: ChatRequest):
             val = 0.0
             gain_pct = 0.0
         else:
-            invested = sum(abs(t["amount"]) for t in h.get("transactions", []) if t["type"] in ("BUY", "SIP", "SWITCH_IN", "DIVR")) - sum(abs(t["amount"]) for t in h.get("transactions", []) if t["type"] in ("SELL", "SWITCH_OUT"))
+            invested = holding_invested(h)
             val = h.get("units", 0) * curr_nav if curr_nav else 0.0
             gain = val - invested
             gain_pct = (gain / invested * 100) if invested > 0 else 0.0
@@ -1733,15 +1746,21 @@ def chat_with_advisor(request: Request, req: ChatRequest):
                 f"Value: ₹{val:,.2f}, Gain: {gain_pct:.2f}%"
             )
 
-    xirr_val = data.get("portfolio_xirr", "N/A")
-    
+    xirr_val = data.get("portfolio_xirr")
+    xirr_val = "N/A" if xirr_val is None else xirr_val
+    period = data.get("statement_period") or {}
+
     system_prompt = f"""You are an expert personalized AI Financial Advisor.
 You are currently advising a user on their real mutual fund portfolio in India.
 
-PORTFOLIO SNAPSHOT:
+PORTFOLIO SNAPSHOT (statement period {period.get('from', '?')} to {period.get('to', '?')}):
 - Total Invested: ₹{total_invested:,.2f}
 - Current Value: ₹{current_value:,.2f}
 - Active Portfolio XIRR: {xirr_val}%
+
+NOTE: Invested, gains and XIRR cover this statement period only. Units held
+before the period start are counted at their value on the start date, not at
+their original purchase cost. Say so when discussing returns.
 
 ACTIVE FUNDS:
 {chr(10).join(fund_details)}
@@ -1773,12 +1792,17 @@ Do not hallucinate funds they don't own. Frame your answers around their actual 
 # ─────────────────────────────────────────────────────────────────────────────
 def _load_or_404(user_id: str) -> dict:
     try:
-        return load_session(user_id)
+        data = load_session(user_id)
     except FileNotFoundError:
         raise HTTPException(
             status_code=404,
             detail="No portfolio data found. Please upload your CAS PDF first."
         )
+    # Sessions saved before opening balances were tracked: value them now
+    # (from stored NAV history) and refresh XIRR so it includes them.
+    if apply_opening_balances(data):
+        recompute_xirr(data)
+    return data
 
 
 def _get_last_nav(transactions: list) -> Optional[float]:
@@ -1867,6 +1891,8 @@ async def get_family_portfolios(request: Request):
     for uid in user_ids:
         try:
             data = load_session(uid)
+            if apply_opening_balances(data):
+                recompute_xirr(data)
             user_info = get_user_by_id(uid)
             total_invested = 0.0
             current_value = 0.0
@@ -1910,8 +1936,7 @@ async def get_family_portfolios(request: Request):
                 val = h.get("units", 0) * (curr_nav if curr_nav else 0.0)
                 current_value += val
                 
-                invested = sum(abs(t["amount"]) for t in h_txns if t["type"] in ("BUY", "SIP", "SWITCH_IN", "DIVR")) - sum(abs(t["amount"]) for t in h_txns if t["type"] in ("SELL", "SWITCH_OUT"))
-                total_invested += invested
+                total_invested += holding_invested({**h, "transactions": h_txns})
                 
                 # Track category distribution
                 cat = h.get("category", "Unknown")

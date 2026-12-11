@@ -6,6 +6,8 @@ from typing import Optional
 import casparser
 from pyxirr import xirr
 
+from core.cost_basis import apply_opening_balances, parse_date
+
 # ── Sector / Category → Benchmark mapping (for risk.py) ──────────────────────
 CATEGORY_BENCHMARK = {
     "large cap": "^NSEI",          # Nifty 50
@@ -188,11 +190,14 @@ def parse_cas(pdf_path: str, password: str = "") -> dict:
                     "rta_code": rta_code,
                     "advisor": advisor,
                     "units": 0.0,
+                    "opening_units": 0.0,
                     "transactions": [],
                     "benchmark": get_benchmark_ticker(scheme_name, inferred_category),
                 }
 
             # ── Process transactions ───────────────────────────────────────────
+            # Units held before the statement period (no purchase rows for these)
+            holdings[isin]["opening_units"] = round(holdings[isin]["opening_units"] + open_units, 4)
             running_units = holdings[isin]["units"] + open_units
             for txn in scheme.get("transactions", []):
                 txn_date = txn.get("date")
@@ -228,12 +233,17 @@ def parse_cas(pdf_path: str, password: str = "") -> dict:
                 holdings[isin]["transactions"].append(txn_record)
                 all_transactions.append(txn_record)
 
-            holdings[isin]["units"] = round(close_calculated, 4)
+            # Accumulate across folios of the same ISIN
+            holdings[isin]["units"] = round(holdings[isin]["units"] + close_calculated, 4)
+
+    # ── Value the opening balances (refined later with exact NAV history) ─────
+    partial = {"statement_period": statement_period, "holdings": list(holdings.values())}
+    apply_opening_balances(partial, force=True)
 
     # ── Calculate XIRR for each holding and portfolio ─────────────────────────
     portfolio_cashflows = []
     for isin, h in holdings.items():
-        cf_dates, cf_amounts = _build_cashflows(h["transactions"], h["units"])
+        cf_dates, cf_amounts = _build_cashflows(h["transactions"], h["units"], opening=h.get("opening"))
         if cf_dates and len(cf_dates) >= 2:
             try:
                 h["xirr"] = round(xirr(cf_dates, cf_amounts) * 100, 2)
@@ -276,10 +286,15 @@ def recompute_xirr(data: dict) -> dict:
     if "holdings" not in data:
         return data
 
+    # Older sessions were saved before opening balances were tracked
+    apply_opening_balances(data)
+
     portfolio_cashflows = []
     for h in data["holdings"]:
         # If live_nav exists, use it for the final cashflow
-        cf_dates, cf_amounts = _build_cashflows(h.get("transactions", []), h.get("units", 0), h.get("live_nav"))
+        cf_dates, cf_amounts = _build_cashflows(
+            h.get("transactions", []), h.get("units", 0), h.get("live_nav"), opening=h.get("opening")
+        )
         
         if cf_dates and len(cf_dates) >= 2:
             try:
@@ -299,6 +314,8 @@ def recompute_xirr(data: dict) -> dict:
             data["portfolio_xirr"] = round(xirr(list(p_dates), list(p_amounts)) * 100, 2)
         except Exception:
             data["portfolio_xirr"] = None
+    else:
+        data["portfolio_xirr"] = None
 
     return data
 
@@ -324,11 +341,21 @@ def _classify_txn(raw_type: str, units: float, amount: float) -> str:
     return "BUY" if units > 0 else "SELL"
 
 
-def _build_cashflows(transactions: list, current_units: float, live_nav: float = None):
-    """Build (dates, amounts) cashflow series for XIRR calculation."""
+def _build_cashflows(transactions: list, current_units: float, live_nav: float = None, opening: dict = None):
+    """Build (dates, amounts) cashflow series for XIRR calculation.
+
+    `opening` (from core.cost_basis) adds the pre-period balance as an outflow on
+    the statement start date, so XIRR covers the statement period.
+    """
     cf_dates = []
     cf_amounts = []
     today = date.today()
+
+    if opening and (opening.get("value") or 0) > 0:
+        open_d = parse_date(opening.get("date"))
+        if open_d:
+            cf_dates.append(open_d)
+            cf_amounts.append(-float(opening["value"]))
 
     for txn in transactions:
         if not txn.get("date") or txn.get("amount") is None:

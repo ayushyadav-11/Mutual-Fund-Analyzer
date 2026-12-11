@@ -45,125 +45,180 @@ def get_exit_load_rule(category: str, fund_name: str) -> dict:
 
 # ── Tax & Gains Engine ─────────────────────────────────────────────────────────
 
-def calculate_taxes_and_loads(transactions: list[dict], current_navs: dict[str, float]) -> dict:
+DEBT_KEYWORDS = (
+    "debt", "liquid", "money market", "overnight", "gilt", "bond", "duration",
+    "credit risk", "banking and psu", "floater", "ultra short", "low duration",
+)
+
+
+def _is_debt_fund(category: str, name: str) -> bool:
+    text = f"{category or ''} {name or ''}".lower()
+    return any(kw in text for kw in DEBT_KEYWORDS)
+
+
+def _build_lots(holding: dict, period_start: Optional[datetime.date]) -> tuple[list[dict], bool]:
+    """
+    Replay a holding's history FIFO and return the lots still held, plus
+    whether any of them come from the pre-statement opening balance.
+
+    Opening-balance units have no purchase rows in the CAS. They become one lot
+    dated the day before the statement starts (the latest they could have been
+    bought) and costed at the NAV on that date.
+    """
+    lots = []
+    opening = holding.get("opening") or {}
+    open_units = float(opening.get("units") or 0)
+    open_nav = opening.get("nav")
+    open_lot_date = (period_start - datetime.timedelta(days=1)) if period_start else None
+
+    if open_units > 0.001 and open_nav and open_lot_date:
+        lots.append({"date": open_lot_date, "units": open_units, "cost_nav": float(open_nav), "opening": True})
+
+    txns = [t for t in holding.get("transactions", []) if _parse_any_date(t.get("date"))]
+    txns.sort(key=lambda t: _parse_any_date(t["date"]))
+
+    for txn in txns:
+        units = float(txn.get("units") or 0)
+        if units > 0:  # Buy, SIP, Switch In, Div Reinvest
+            nav = txn.get("nav")
+            if not nav and txn.get("amount"):
+                nav = abs(float(txn["amount"])) / units
+            if not nav:
+                continue
+            lots.append({"date": _parse_any_date(txn["date"]), "units": units,
+                         "cost_nav": float(nav), "opening": False})
+        elif units < 0:  # Sell, Switch Out — consume oldest lots first
+            _consume_fifo(lots, abs(units))
+
+    # Reconcile with the closing unit balance from the CAS
+    held = float(holding.get("units") or 0)
+    diff = held - sum(l["units"] for l in lots)
+    if diff > 0.01 and open_lot_date:
+        # Units we could not trace to a purchase: treat as pre-period holdings
+        cost_nav = float(open_nav) if open_nav else None
+        if cost_nav is None and lots:
+            cost_nav = lots[0]["cost_nav"]
+        if cost_nav is not None:
+            lots.insert(0, {"date": open_lot_date, "units": diff, "cost_nav": cost_nav, "opening": True})
+    elif diff < -0.01:
+        _consume_fifo(lots, -diff)
+
+    return lots, any(l["opening"] for l in lots)
+
+
+def _consume_fifo(lots: list[dict], units_to_sell: float) -> None:
+    while units_to_sell > 0.001 and lots:
+        if lots[0]["units"] <= units_to_sell + 1e-9:
+            units_to_sell -= lots[0]["units"]
+            lots.pop(0)
+        else:
+            lots[0]["units"] -= units_to_sell
+            units_to_sell = 0
+
+
+def _parse_any_date(value) -> Optional[datetime.date]:
+    if isinstance(value, datetime.datetime):
+        return value.date()
+    if isinstance(value, datetime.date):
+        return value
+    if not value:
+        return None
+    s = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d-%b-%Y", "%d-%m-%Y", "%d/%m/%Y"):
+        try:
+            return datetime.datetime.strptime(s[:10] if fmt == "%Y-%m-%d" else s, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def calculate_taxes_and_loads(
+    holdings: list[dict],
+    current_navs: dict[str, float],
+    period_from=None,
+) -> dict:
     """
     Simulates selling the entire portfolio today.
     Calculates estimated exit loads and STCG/LTCG taxes using FIFO (First-In, First-Out).
+
+    `holdings` are parsed holdings (with `transactions`, `units`, `category`
+    and the `opening` balance from core.cost_basis). `current_navs` maps fund
+    name → current NAV. `period_from` is the statement start date.
     """
     today = datetime.date.today()
+    period_start = _parse_any_date(period_from)
     results = {
         "total_exit_load": 0.0,
         "total_stcg_equity": 0.0,
         "total_ltcg_equity": 0.0,
         "total_gains_debt": 0.0,
         "estimated_tax": 0.0,
-        "per_fund": {}
+        "per_fund": {},
+        # Opening-balance lots have an estimated cost and purchase date
+        "has_estimated_lots": False,
+        "period_from": period_start.isoformat() if period_start else None,
     }
 
-    # Group valid buy/sip transactions by scheme
-    # Note: To be perfectly accurate, we need to subtract SELL transactions from the earliest BUYs (FIFO).
-    # Since CAS parser returns current active holdings, we will approximate by taking remaining units
-    # and assigning them to the most recent BUYs (LIFO for matching remaining units, but logically FIFO for what was sold).
-    #
-    # Actually, the simplest approach for "Current Portfolio Tax Liability" is:
-    # 1. Take all BUY/SIPs.
-    # 2. Replay history: BUY adds to queue, SELL removes from queue (oldest first).
-    # 3. Whatever is left in the queue is the current holding.
-    # 4. Compute tax on what is left if sold today.
-    
-    queues = {} # scheme -> list of {date, units, nav, type}
-    
-    # Sort transactions chronologically
-    def parse_date(date_str):
-        try:
-            return datetime.datetime.strptime(date_str, "%d-%b-%Y").date()
-        except:
-            return today
-            
-    txns = [t for t in transactions if t.get("date")]
-    txns.sort(key=lambda x: parse_date(x["date"]))
-    
-    for txn in txns:
-        scheme = txn["scheme_name"]
-        if scheme not in queues:
-            queues[scheme] = []
-            
-        t_type = txn["type"]
-        units = txn.get("units", 0)
-        
-        if units > 0: # Buy, SIP, Switch In, DivReinvest
-            queues[scheme].append({
-                "date": parse_date(txn["date"]),
-                "units": units,
-                "cost_nav": txn["nav"],
-                "category": txn.get("category", "") # We might not have category in txn, need it mapped below
-            })
-        elif units < 0: # Sell, Switch Out
-            units_to_sell = abs(units)
-            # FIFO removal
-            i = 0
-            while units_to_sell > 0.001 and i < len(queues[scheme]):
-                if queues[scheme][i]["units"] <= units_to_sell:
-                    units_to_sell -= queues[scheme][i]["units"]
-                    queues[scheme][i]["units"] = 0
-                    i += 1
-                else:
-                    queues[scheme][i]["units"] -= units_to_sell
-                    units_to_sell = 0
-            
-            # Clean up empty queue items
-            queues[scheme] = [q for q in queues[scheme] if q["units"] > 0.001]
+    for h in holdings:
+        if float(h.get("units") or 0) <= 0.001:
+            continue
+        scheme = h.get("name") or h.get("isin") or "Unknown Fund"
+        category = h.get("category") or ""
 
-    # Now we have the exact units held today and their purchase dates/costs.
-    for scheme, queue in queues.items():
+        queue, has_estimated = _build_lots(h, period_start)
         if not queue:
             continue
-            
-        current_nav = current_navs.get(scheme, queue[-1]["cost_nav"])
-        # Assume category from the first item if available, otherwise guess from name
-        category = queue[0].get("category", "")
+
+        current_nav = current_navs.get(scheme) or queue[-1]["cost_nav"]
         rule = get_exit_load_rule(category, scheme)
-        
-        is_debt = "debt" in category.lower() or "liquid" in category.lower() or "money market" in category.lower()
-        
+        is_debt = _is_debt_fund(category, scheme)
+
         fund_exit_load = 0.0
         fund_stcg = 0.0
         fund_ltcg = 0.0
         fund_debt_gains = 0.0
-        
+
         for p in queue:
             days_held = (today - p["date"]).days
             current_value = p["units"] * current_nav
             cost_value = p["units"] * p["cost_nav"]
             gain = current_value - cost_value
-            
-            # Exit Load
+
+            # Exit Load. Opening lots use their latest possible purchase date,
+            # so for them this errs on the side of charging load / STCG.
             if rule["days"] > 0 and days_held < rule["days"]:
                 fund_exit_load += current_value * (rule["load_pct"] / 100.0)
-                
+
             # Taxes
             if is_debt:
                 # Debt mutual funds bought after Mar 2023 are taxed at slab rates regardless of holding period
                 fund_debt_gains += gain
             else:
-                # Equity taxation
+                # Equity taxation: losses offset gains within the same bucket
                 if days_held < 365:
-                    if gain > 0: fund_stcg += gain
+                    fund_stcg += gain
                 else:
-                    if gain > 0: fund_ltcg += gain
-                    
+                    fund_ltcg += gain
+
         results["per_fund"][scheme] = {
             "exit_load": round(fund_exit_load, 2),
             "stcg": round(fund_stcg, 2),
             "ltcg": round(fund_ltcg, 2),
             "debt_gains": round(fund_debt_gains, 2),
-            "load_rule": rule
+            "load_rule": rule,
+            "is_debt": is_debt,
+            "estimated_cost_basis": has_estimated,
         }
-        
+        results["has_estimated_lots"] = results["has_estimated_lots"] or has_estimated
+
         results["total_exit_load"] += fund_exit_load
         results["total_stcg_equity"] += fund_stcg
         results["total_ltcg_equity"] += fund_ltcg
         results["total_gains_debt"] += fund_debt_gains
+
+    # A net loss in a bucket means no tax on it
+    for k in ("total_stcg_equity", "total_ltcg_equity", "total_gains_debt"):
+        results[k] = max(0.0, results[k])
 
     # Final Tax Calculation
     tax_stcg = results["total_stcg_equity"] * STCG_TAX_RATE
