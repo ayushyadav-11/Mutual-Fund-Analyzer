@@ -131,6 +131,7 @@
                         <span id="family-badge" class="badge badge-accent" style="display:none;">Family view</span>
                     </div>
                     <div class="period-tag" id="period-tag"></div>
+                    <div class="period-note" id="period-note" style="display:none;"></div>
                 </div>
             </div>
 
@@ -205,19 +206,19 @@
                         <div class="value-sub" id="s-gain-abs">—</div>
                     </div>
                     <div class="summary-card invested">
-                        <div class="label">Invested</div>
+                        <div class="label" id="s-invested-label">Invested</div>
                         <div class="value-main num" id="s-invested">—</div>
                         <div class="value-sub" id="s-funds">— funds</div>
                     </div>
                     <div class="summary-card gain">
-                        <div class="label">Total return</div>
+                        <div class="label" id="s-abs-return-label">Total return</div>
                         <div class="value-main num" id="s-abs-return">—</div>
-                        <div class="value-sub">Absolute, on invested capital</div>
+                        <div class="value-sub" id="s-abs-return-sub">Absolute, on invested capital</div>
                     </div>
                     <div class="summary-card xirr">
-                        <div class="label">XIRR</div>
+                        <div class="label" id="s-xirr-label">XIRR</div>
                         <div class="value-main num" id="s-xirr">—</div>
-                        <div class="value-sub">Annualised, cash-flow weighted</div>
+                        <div class="value-sub" id="s-xirr-sub">Annualised, cash-flow weighted</div>
                     </div>
                 </div>
 
@@ -255,7 +256,7 @@
                                     <th class="num">Units</th>
                                     <th class="num">Avg NAV</th>
                                     <th class="num">Current NAV</th>
-                                    <th class="num">Invested</th>
+                                    <th class="num" title="For this statement period: value held at the period start + purchases − redemptions">Invested</th>
                                     <th class="num">Current Value</th>
                                     <th class="num">Gain (₹)</th>
                                     <th class="num">Gain %</th>
@@ -285,7 +286,7 @@
                                     <th class="num" onclick="sortTable('holdings-table-body', 1)">Units ↕</th>
                                     <th class="num" onclick="sortTable('holdings-table-body', 2)">Avg NAV ↕</th>
                                     <th class="num" onclick="sortTable('holdings-table-body', 3)">Current NAV ↕</th>
-                                    <th class="num" onclick="sortTable('holdings-table-body', 4)">Invested ↕</th>
+                                    <th class="num" onclick="sortTable('holdings-table-body', 4)" title="For this statement period: value held at the period start + purchases − redemptions">Invested ↕</th>
                                     <th class="num" onclick="sortTable('holdings-table-body', 5)">Value ↕</th>
                                     <th class="num" onclick="sortTable('holdings-table-body', 6)">Gain ₹ ↕</th>
                                     <th class="num" onclick="sortTable('holdings-table-body', 7)">Gain % ↕</th>
@@ -492,6 +493,7 @@
                                 <div><span>Equity LTCG (12.5% above ₹1.25L)</span><strong id="tax-ltcg">—</strong></div>
                                 <div><span>Debt gains (slab, ~30%)</span><strong id="tax-debt">—</strong></div>
                             </div>
+                            <div class="muted" id="tax-note" style="display:none;font-size:0.78rem;line-height:1.45;margin:-8px 0 18px;"></div>
 
                             <button class="btn btn-outline btn-block" onclick="loadTaxes()">Recalculate</button>
                         </div>
@@ -986,6 +988,30 @@
             el('s-invested').textContent = fmt(d.total_invested);
             el('s-value').textContent = fmt(d.current_value);
             el('s-funds').textContent = `${d.fund_count} funds`;
+
+            // Statement covers only part of the history: label figures as period-only
+            const periodNote = el('period-note');
+            const since = d.period.from || 'the statement start';
+            if (d.has_opening_balance) {
+                periodNote.style.display = '';
+                periodNote.textContent =
+                    `Returns are for this statement period only. Units you held before ${since} ` +
+                    `are counted at their value on that date (${fmt(d.opening_value)}), not what you originally paid. ` +
+                    `Upload a statement covering your full history to see lifetime returns.`;
+                el('s-invested-label').textContent = 'Invested · this period';
+                el('s-funds').textContent = `Incl. ${fmt(d.opening_value)} held on ${since} · ${d.fund_count} funds`;
+                el('s-abs-return-label').textContent = 'Return · this period';
+                el('s-abs-return-sub').textContent = `Since ${since}`;
+                el('s-xirr-label').textContent = 'XIRR · this period';
+                el('s-xirr-sub').textContent = `Annualised, since ${since}`;
+            } else {
+                periodNote.style.display = 'none';
+                el('s-invested-label').textContent = 'Invested';
+                el('s-abs-return-label').textContent = 'Total return';
+                el('s-abs-return-sub').textContent = 'Absolute, on invested capital';
+                el('s-xirr-label').textContent = 'XIRR';
+                el('s-xirr-sub').textContent = 'Annualised, cash-flow weighted';
+            }
             el('s-gain-abs').textContent = `${d.total_gain >= 0 ? '▲' : '▼'} ${fmt(Math.abs(d.total_gain))} gain`;
             el('s-gain-abs').className = 'value-sub ' + colorClass(d.total_gain);
 
@@ -1469,6 +1495,19 @@
                 el('tax-stcg').textContent = fmt(d.total_stcg_equity);
                 el('tax-ltcg').textContent = fmt(d.total_ltcg_equity);
                 el('tax-debt').textContent = fmt(d.total_gains_debt);
+
+                const taxNote = el('tax-note');
+                if (d.has_estimated_lots) {
+                    const since = d.period_from || 'the statement start';
+                    taxNote.textContent =
+                        `Estimate: units you held before ${since} are not itemised in this statement. ` +
+                        `They're treated as bought just before ${since} at that day's NAV, so the gain on them ` +
+                        `(and STCG vs LTCG, exit load) may differ from your actual figures. ` +
+                        `Upload a full-history statement for exact numbers.`;
+                    taxNote.style.display = '';
+                } else {
+                    taxNote.style.display = 'none';
+                }
 
             } catch (e) {
                 console.error("Tax error", e);

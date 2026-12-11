@@ -624,6 +624,17 @@ input[type="number"].filter-select { font-variant-numeric: tabular-nums; }
   letter-spacing: -0.02em;
 }
 .investor-bar .period-tag { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+.investor-bar .period-note {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-accent);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 10px;
+  max-width: 720px;
+}
 .investor-bar .actions { display: flex; gap: 8px; }
 
 /* ── Tabs (generic, non-sidebar) ──────────────────────────────────── */
